@@ -62,3 +62,9 @@ Tous les textes viennent du site actuel lipatech.fr (parcours, formations, comp�
 ## Section fibre du panneau de brassage (salle serveur)
 - `blender/a_fibre_section.py` transforme les ports 8 à 11 du panneau en coupleurs LC duplex aqua (code couleur OM3/OM4) : jarretières aqua branchées sur 8, 9 et 10 ; port 11 = port de plongée (gauche ouvert, droit fermé par un bouchon noir).
 - À lancer dans Blender sur les fichiers d'origine (`blend/backup_rj45/`) : il réécrit `A_leds_on.blend`, `A_leds_off.blend` et `A_datacenter.blend`.
+
+## Fibre en temps réel (WebGL) et défilement Lenis
+- À partir de l'image 26 du chapitre B (on est dans le cœur), la fibre n'est plus une suite d'images : elle est calculée en direct par la carte graphique (WebGL2, sans bibliothèque), avec la même géométrie que `blender/scene_fiber.py` : paroi du cœur en verre strié, 24 rayons hélicoïdaux de période 30, impulsions qui avancent en continu même sans défiler, 900 points de diffusion, face de sortie qui s'illumine, reflets flous dans la paroi, bloom et rendu filmique. Le code est dans `index.src.html`, bloc `FIB`.
+- Réglages rapides en haut du bloc : `FIB_EXP` (exposition), `FIB_BL` (halo/bloom), `FIB_RF` (force des reflets).
+- Les images 1 à 25 (manchon et face d'entrée) restent des images pour garder le raccord avec la salle serveur. Si le navigateur n'a pas WebGL2, le site reprend automatiquement les 84 images de `fd/B` et `fm/B` : ne les supprime pas.
+- Sur souris et pavé tactile, le défilement est lissé par Lenis 1.3.28 (licence MIT, intégré dans la page) ; la 3D suit la page image par image. Sur téléphone, le défilement reste natif.

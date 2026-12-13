@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ken Lipari — Technicien systèmes et réseaux</title>
-<meta name="claude:search" content="Site portfolio d'un technicien systèmes et réseaux raconté au scroll : on traverse une salle serveur rendue en 3D, on plonge dans un port RJ45 puis à l'intérieur d'un câble à paires torsadées où défilent son parcours, ses formations et ses connaissances. La fin montre un poste de travail de nuit dont l'écran affiche la présentation et les centres d'intérêt. Un mode édition permet de modifier les textes et les couleurs.">
+<meta name="claude:search" content="Site portfolio d'un technicien systèmes et réseaux raconté au scroll : on traverse une salle serveur rendue en 3D, on plonge dans un coupleur LC puis à l'intérieur d'une fibre optique multimode, animée en temps réel, où défilent son parcours, ses formations et ses connaissances. La fin montre un poste de travail de nuit dont l'écran affiche la présentation et les centres d'intérêt. Style sombre, cyan, ultra-réaliste, façon site de studio 3D.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -18,19 +18,21 @@ a{color:inherit}
 ::selection{background:var(--data);color:var(--bg)}
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid color-mix(in srgb,var(--data) 22%,transparent);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.4)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Lenis 1.3.28 (MIT, darkroom.engineering) */
+html.lenis, html.lenis body { height: auto; } .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; } .lenis [data-lenis-prevent], .lenis [data-lenis-prevent-wheel], .lenis [data-lenis-prevent-touch], .lenis [data-lenis-prevent-vertical], .lenis [data-lenis-prevent-horizontal] { overscroll-behavior: contain; } .lenis.lenis-smooth iframe { pointer-events: none; } .lenis.lenis-autoToggle { transition-property: overflow; transition-duration: 1ms; transition-behavior: allow-discrete; }
 </style>
 </head>
 <body>
 
 <style>
 #scene{position:fixed;inset:-24px;z-index:0;will-change:transform}
-#cv,#fh{position:absolute;inset:24px;width:calc(100% - 48px);height:calc(100% - 48px);display:block}
-#fh{overflow:hidden;opacity:0;z-index:0}#fh img.on{will-change:opacity}#fh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;visibility:hidden}
+#cv,#fh,#gl{position:absolute;inset:24px;width:calc(100% - 48px);height:calc(100% - 48px);display:block}
+#fh{overflow:hidden;opacity:0;z-index:0}#gl{z-index:1;opacity:0;visibility:hidden}#fh img.on{will-change:opacity}#fh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;visibility:hidden}
 #flash{position:fixed;inset:0;z-index:1;background:radial-gradient(circle at 50% 50%,#fff 0%,#d6f3ff 45%,#8fdcff 100%);opacity:0;pointer-events:none}
 #shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 20%,transparent 72%,rgba(0,0,0,.55) 100%)}
 #dust{display:none;position:fixed;inset:-50% 0;z-index:2;pointer-events:none;opacity:0;background-image:radial-gradient(circle,rgba(150,225,255,.55) 0 1.5px,transparent 3px),radial-gradient(circle,rgba(150,225,255,.25) 0 2.5px,transparent 6px),radial-gradient(circle,rgba(255,255,255,.35) 0 1px,transparent 2px);background-size:310px 270px,520px 610px,190px 230px}
 </style>
-<div id="scene" aria-hidden="true"><canvas id="cv"></canvas><div id="fh"></div>
+<div id="scene" aria-hidden="true"><canvas id="cv"></canvas><div id="fh"></div><canvas id="gl"></canvas>
   <div id="screen"><div class="os">
     <div class="bar"><i></i><i></i><i></i><span data-t="general.logo|lower"></span></div>
     <div class="win">
@@ -254,7 +256,7 @@ footer{max-width:640px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:8px 24
 #ed .note{color:#9fb0c2;font-size:13px;margin:12px 0 0}
 #ed .msg{color:#46d2ff;font-size:13px;width:100%}
 </style>
-<aside id="ed" aria-label="Édition du contenu">
+<aside id="ed" data-lenis-prevent aria-label="Édition du contenu">
   <div class="top"><b>Modifier le portfolio</b><button id="edClose" type="button">Fermer</button></div>
   <div class="body" id="edBody"></div>
   <div class="acts">
@@ -265,6 +267,9 @@ footer{max-width:640px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:8px 24
   </div>
 </aside>
 
+<script>/* Lenis 1.3.28 — smooth scroll, MIT licence, https://github.com/darkroomengineering/lenis */
+(function(){var e=`1.3.28`;function t(e,t,n){return Math.max(e,Math.min(t,n))}function n(e,t,n){return(1-n)*e+n*t}function r(e,t,r,i){return n(e,t,1-Math.exp(-r*i))}function i(e,t){return(e%t+t)%t}var a=class{isRunning=!1;value=0;from=0;to=0;currentTime=0;lerp;duration;easing;onUpdate;advance(e){if(!this.isRunning)return;let n=!1;if(this.duration&&this.easing){this.currentTime+=e;let r=t(0,this.currentTime/this.duration,1);n=r>=1;let i=n?1:this.easing(r);this.value=this.from+(this.to-this.from)*i}else this.lerp?(this.value=r(this.value,this.to,this.lerp*60,e),Math.round(this.value)===Math.round(this.to)&&(this.value=this.to,n=!0)):(this.value=this.to,n=!0);n&&this.stop(),this.onUpdate?.(this.value,n)}stop(){this.isRunning=!1}fromTo(e,t,{lerp:n,duration:r,easing:i,onStart:a,onUpdate:o}){this.from=this.value=e,this.to=t,this.lerp=n,this.duration=r,this.easing=i,this.currentTime=0,this.isRunning=!0,a?.(),this.onUpdate=o}};function o(e,t){let n;return function(...r){clearTimeout(n),n=setTimeout(()=>{n=void 0,e.apply(this,r)},t)}}var s=class{wrapper;content;width=0;height=0;scrollHeight=0;scrollWidth=0;debouncedResize;wrapperResizeObserver;contentResizeObserver;constructor(e,t,{autoResize:n=!0,debounce:r=250}={}){this.wrapper=e,this.content=t,n&&(this.debouncedResize=o(this.resize,r),this.wrapper instanceof Window?window.addEventListener(`resize`,this.debouncedResize):(this.wrapperResizeObserver=new ResizeObserver(this.debouncedResize),this.wrapperResizeObserver.observe(this.wrapper)),this.contentResizeObserver=new ResizeObserver(this.debouncedResize),this.contentResizeObserver.observe(this.content)),this.resize()}destroy(){this.wrapperResizeObserver?.disconnect(),this.contentResizeObserver?.disconnect(),this.wrapper===window&&this.debouncedResize&&window.removeEventListener(`resize`,this.debouncedResize)}resize=()=>{this.onWrapperResize(),this.onContentResize()};onWrapperResize=()=>{this.wrapper instanceof Window?(this.width=window.innerWidth,this.height=window.innerHeight):(this.width=this.wrapper.clientWidth,this.height=this.wrapper.clientHeight)};onContentResize=()=>{this.wrapper instanceof Window?(this.scrollHeight=this.content.scrollHeight,this.scrollWidth=this.content.scrollWidth):(this.scrollHeight=this.wrapper.scrollHeight,this.scrollWidth=this.wrapper.scrollWidth)};get limit(){return{x:this.scrollWidth-this.width,y:this.scrollHeight-this.height}}},c=class{events={};emit(e,...t){let n=this.events[e]||[];for(let e=0,r=n.length;e<r;e++)n[e]?.(...t)}on(e,t){return this.events[e]?this.events[e].push(t):this.events[e]=[t],()=>{this.events[e]=this.events[e]?.filter(e=>t!==e)}}off(e,t){this.events[e]=this.events[e]?.filter(e=>t!==e)}destroy(){this.events={}}};let l={passive:!1};function u(e,t){return e===1?16.666666666666668:e===2?t:1}var d=class{element;options;touchStart={x:0,y:0};lastDelta={x:0,y:0};window={width:0,height:0};emitter=new c;constructor(e,t={wheelMultiplier:1,touchMultiplier:1}){this.element=e,this.options=t,window.addEventListener(`resize`,this.onWindowResize),this.onWindowResize(),this.element.addEventListener(`wheel`,this.onWheel,l),this.element.addEventListener(`touchstart`,this.onTouchStart,l),this.element.addEventListener(`touchmove`,this.onTouchMove,l),this.element.addEventListener(`touchend`,this.onTouchEnd,l)}on(e,t){return this.emitter.on(e,t)}destroy(){this.emitter.destroy(),window.removeEventListener(`resize`,this.onWindowResize),this.element.removeEventListener(`wheel`,this.onWheel,l),this.element.removeEventListener(`touchstart`,this.onTouchStart,l),this.element.removeEventListener(`touchmove`,this.onTouchMove,l),this.element.removeEventListener(`touchend`,this.onTouchEnd,l)}onTouchStart=e=>{let{clientX:t,clientY:n}=e.targetTouches?e.targetTouches[0]:e;this.touchStart.x=t,this.touchStart.y=n,this.lastDelta={x:0,y:0},this.emitter.emit(`scroll`,{deltaX:0,deltaY:0,event:e})};onTouchMove=e=>{let{clientX:t,clientY:n}=e.targetTouches?e.targetTouches[0]:e,r=-(t-this.touchStart.x)*this.options.touchMultiplier,i=-(n-this.touchStart.y)*this.options.touchMultiplier;this.touchStart.x=t,this.touchStart.y=n,this.lastDelta={x:r,y:i},this.emitter.emit(`scroll`,{deltaX:r,deltaY:i,event:e})};onTouchEnd=e=>{this.emitter.emit(`scroll`,{deltaX:this.lastDelta.x,deltaY:this.lastDelta.y,event:e})};onWheel=e=>{let{deltaX:t,deltaY:n,deltaMode:r}=e,i=u(r,this.window.width),a=u(r,this.window.height);t*=i,n*=a,t*=this.options.wheelMultiplier,n*=this.options.wheelMultiplier,this.emitter.emit(`scroll`,{deltaX:t,deltaY:n,event:e})};onWindowResize=()=>{this.window={width:window.innerWidth,height:window.innerHeight}}};let f=e=>Math.min(1,1.001-2**(-10*e));var p=class{_isScrolling=!1;_isStopped=!1;_isLocked=!1;_preventNextNativeScrollEvent=!1;_resetVelocityTimeout=null;_rafId=null;_isDraggingSelection=!1;reducedMotionMediaQuery=window.matchMedia(`(prefers-reduced-motion: reduce)`);isTouching;isIos;time=0;userData={};lastVelocity=0;velocity=0;direction=0;options;targetScroll;animatedScroll;animate=new a;emitter=new c;dimensions;virtualScroll;constructor({wrapper:t=window,content:n=document.documentElement,eventsTarget:r=t,smoothWheel:i=!0,syncTouch:a=!1,syncTouchLerp:o=.075,touchInertiaExponent:c=1.7,duration:l,easing:u,lerp:p=.1,infinite:m=!1,orientation:h=`vertical`,gestureOrientation:g=h===`horizontal`?`both`:`vertical`,touchMultiplier:_=1,wheelMultiplier:v=1,autoResize:y=!0,prevent:b,virtualScroll:x,overscroll:S=!0,autoRaf:C=!1,anchors:w=!1,autoToggle:T=!1,allowNestedScroll:E=!1,__experimental__naiveDimensions:D=!1,naiveDimensions:O=D,stopInertiaOnNavigate:k=!1,respectReducedMotion:A=!0}={}){window.lenisVersion=e,window.lenis||(window.lenis={}),window.lenis.version=e,h===`horizontal`&&(window.lenis.horizontal=!0),a===!0&&(window.lenis.touch=!0),this.isIos=/(iPad|iPhone|iPod)/g.test(navigator.userAgent),t&&t!==document.documentElement||(t=window),typeof l==`number`&&typeof u!=`function`?u=f:typeof u==`function`&&typeof l!=`number`&&(l=1),this.options={wrapper:t,content:n,eventsTarget:r,smoothWheel:i,syncTouch:a,syncTouchLerp:o,touchInertiaExponent:c,duration:l,easing:u,lerp:p,infinite:m,gestureOrientation:g,orientation:h,touchMultiplier:_,wheelMultiplier:v,autoResize:y,prevent:b,virtualScroll:x,overscroll:S,autoRaf:C,anchors:w,autoToggle:T,allowNestedScroll:E,naiveDimensions:O,stopInertiaOnNavigate:k,respectReducedMotion:A},this.dimensions=new s(t,n,{autoResize:y}),this.updateClassName(),this.targetScroll=this.animatedScroll=this.actualScroll,this.options.wrapper.addEventListener(`scroll`,this.onNativeScroll),this.options.wrapper.addEventListener(`scrollend`,this.onScrollEnd,{capture:!0}),(this.options.anchors||this.options.stopInertiaOnNavigate)&&this.options.wrapper.addEventListener(`click`,this.onClick),this.options.wrapper.addEventListener(`pointerdown`,this.onPointerDown),this.virtualScroll=new d(r,{touchMultiplier:_,wheelMultiplier:v}),this.virtualScroll.on(`scroll`,this.onVirtualScroll),this.options.autoToggle&&(this.checkOverflow(),this.rootElement.addEventListener(`transitionend`,this.onTransitionEnd)),this.options.autoRaf&&(this._rafId=requestAnimationFrame(this.raf))}destroy(){this.emitter.destroy(),this._resetVelocityTimeout!==null&&(clearTimeout(this._resetVelocityTimeout),this._resetVelocityTimeout=null),this.options.wrapper.removeEventListener(`scroll`,this.onNativeScroll),this.options.wrapper.removeEventListener(`scrollend`,this.onScrollEnd,{capture:!0}),this.options.wrapper.removeEventListener(`pointerdown`,this.onPointerDown),(this.options.anchors||this.options.stopInertiaOnNavigate)&&this.options.wrapper.removeEventListener(`click`,this.onClick),this.options.autoToggle&&this.rootElement.removeEventListener(`transitionend`,this.onTransitionEnd),this.virtualScroll.destroy(),this.dimensions.destroy(),this.cleanUpClassName(),this._rafId&&cancelAnimationFrame(this._rafId)}on(e,t){return this.emitter.on(e,t)}off(e,t){return this.emitter.off(e,t)}onScrollEnd=e=>{e instanceof CustomEvent||(this.isScrolling===`smooth`||this.isScrolling===!1)&&e.stopPropagation()};dispatchScrollendEvent=()=>{this.options.wrapper.dispatchEvent(new CustomEvent(`scrollend`,{bubbles:this.options.wrapper===window,detail:{lenisScrollEnd:!0}}))};get overflow(){let e=this.isHorizontal?`overflow-x`:`overflow-y`;return getComputedStyle(this.rootElement)[e]}checkOverflow(){[`hidden`,`clip`].includes(this.overflow)?this.internalStop():this.internalStart()}onTransitionEnd=e=>{e.propertyName?.includes(`overflow`)&&e.target===this.rootElement&&this.checkOverflow()};setScroll(e){this.isHorizontal?this.options.wrapper.scrollTo({left:e,behavior:`instant`}):this.options.wrapper.scrollTo({top:e,behavior:`instant`})}onClick=e=>{let t=e.composedPath().filter(e=>e instanceof HTMLAnchorElement&&e.href).map(e=>new URL(e.href)),n=new URL(window.location.href);if(this.options.anchors){let e=t.find(e=>n.host===e.host&&n.pathname===e.pathname&&e.hash);if(e){let t=typeof this.options.anchors==`object`&&this.options.anchors?this.options.anchors:void 0,n=decodeURIComponent(e.hash);this.scrollTo(n,t);return}}this.options.stopInertiaOnNavigate&&t.some(e=>n.host===e.host&&n.pathname!==e.pathname)&&this.reset()};onPointerDown=e=>{e.button===1&&this.reset()};isTouchOnSelectionHandle(e){let t=window.getSelection();if(!t||t.isCollapsed||t.rangeCount===0)return!1;let n=e.targetTouches[0]??e.changedTouches[0];if(!n)return!1;let r=t.getRangeAt(0).getClientRects();if(r.length===0)return!1;let i=r[0],a=r[r.length-1],o=Math.hypot(n.clientX-i.left,n.clientY-i.top)<=40,s=Math.hypot(n.clientX-a.right,n.clientY-a.bottom)<=40;return o||s}onVirtualScroll=e=>{if(typeof this.options.virtualScroll==`function`&&this.options.virtualScroll(e)===!1)return;let{deltaX:t,deltaY:n,event:r}=e;if(this.emitter.emit(`virtual-scroll`,{deltaX:t,deltaY:n,event:r}),r.ctrlKey||r.lenisStopPropagation)return;let i=r.type.includes(`touch`),a=r.type.includes(`wheel`);if(i&&this.isIos&&(r.type===`touchstart`&&(this._isDraggingSelection=this.isTouchOnSelectionHandle(r)),this._isDraggingSelection)){r.type===`touchend`&&(this._isDraggingSelection=!1);return}this.isTouching=r.type===`touchstart`||r.type===`touchmove`;let o=t===0&&n===0;if(this.options.syncTouch&&i&&r.type===`touchstart`&&o&&!this.isStopped&&!this.isLocked){this.reset();return}let s=this.options.gestureOrientation===`vertical`&&n===0||this.options.gestureOrientation===`horizontal`&&t===0;if(o||s)return;let c=r.composedPath();c=c.slice(0,c.indexOf(this.rootElement));let l=this.options.prevent,u=Math.abs(t)>=Math.abs(n)?`horizontal`:`vertical`;if(c.find(e=>e instanceof HTMLElement&&(typeof l==`function`&&l?.(e)||e.hasAttribute?.(`data-lenis-prevent`)||u===`vertical`&&e.hasAttribute?.(`data-lenis-prevent-vertical`)||u===`horizontal`&&e.hasAttribute?.(`data-lenis-prevent-horizontal`)||i&&e.hasAttribute?.(`data-lenis-prevent-touch`)||a&&e.hasAttribute?.(`data-lenis-prevent-wheel`)||this.options.allowNestedScroll&&this.hasNestedScroll(e,{deltaX:t,deltaY:n}))))return;if(this.isStopped||this.isLocked){r.cancelable&&r.preventDefault();return}if(!(this.options.syncTouch&&i||this.options.smoothWheel&&a)){this.isScrolling=`native`,this.animate.stop(),r.lenisStopPropagation=!0;return}let d=n;this.options.gestureOrientation===`both`?d=Math.abs(n)>Math.abs(t)?n:t:this.options.gestureOrientation===`horizontal`&&(d=t),(!this.options.overscroll||this.options.infinite||this.options.wrapper!==window&&this.limit>0&&(this.animatedScroll>0&&this.animatedScroll<this.limit||this.animatedScroll===0&&n>0||this.animatedScroll===this.limit&&n<0))&&(r.lenisStopPropagation=!0),r.cancelable&&r.preventDefault();let f=i&&this.options.syncTouch,p=i&&r.type===`touchend`;p&&(d=Math.sign(d)*Math.abs(this.velocity)**this.options.touchInertiaExponent),this.scrollTo(this.targetScroll+d,{programmatic:!1,...f?{lerp:p?this.options.syncTouchLerp:1}:{lerp:this.options.lerp,duration:this.options.duration,easing:this.options.easing}})};resize(){this.dimensions.resize(),this.animatedScroll=this.targetScroll=this.actualScroll,this.emit()}emit(){this.emitter.emit(`scroll`,this)}onNativeScroll=()=>{if(this._resetVelocityTimeout!==null&&(clearTimeout(this._resetVelocityTimeout),this._resetVelocityTimeout=null),this._preventNextNativeScrollEvent)this._preventNextNativeScrollEvent=!1;else if(this.isScrolling===!1||this.isScrolling===`native`){let e=this.animatedScroll;this.animatedScroll=this.targetScroll=this.actualScroll,this.lastVelocity=this.velocity,this.velocity=this.animatedScroll-e,this.direction=Math.sign(this.animatedScroll-e),this.isStopped||(this.isScrolling=`native`),this.emit(),this.velocity!==0&&(this._resetVelocityTimeout=setTimeout(()=>{this.lastVelocity=this.velocity,this.velocity=0,this.isScrolling=!1,this.emit()},400))}};reset(){this.isLocked=!1,this.isScrolling=!1,this.animatedScroll=this.targetScroll=this.actualScroll,this.lastVelocity=this.velocity=0,this.animate.stop()}start(){this.isStopped&&(this.options.autoToggle?this.rootElement.style.removeProperty(`overflow`):this.internalStart())}internalStart(){this.isStopped&&(this.reset(),this.isStopped=!1,this.emit())}stop(){this.isStopped||(this.options.autoToggle?this.rootElement.style.setProperty(`overflow`,`clip`):this.internalStop())}internalStop(){this.isStopped||(this.reset(),this.isStopped=!0,this.emit())}raf=e=>{let t=e-(this.time||e);this.time=e,this.animate.advance(t*.001),this.options.autoRaf&&(this._rafId=requestAnimationFrame(this.raf))};scrollTo(e,{offset:n=0,immediate:r=!1,lock:i=!1,programmatic:a=!0,lerp:o=a?this.options.lerp:void 0,duration:s=a?this.options.duration:void 0,easing:c=a?this.options.easing:void 0,onStart:l,onComplete:u,force:d=!1,userData:p}={}){if(this.prefersReducedMotion&&(a?r=!0:(o=1,s=void 0,c=void 0)),(this.isStopped||this.isLocked)&&!d)return;let m=e,h=n;if(typeof m==`string`&&[`top`,`left`,`start`,`#`].includes(m))m=0;else if(typeof m==`string`&&[`bottom`,`right`,`end`].includes(m))m=this.limit;else{let e=null;if(typeof m==`string`?(e=m.startsWith(`#`)?document.getElementById(m.slice(1)):document.querySelector(m),e||(m===`#top`?m=0:console.warn(`Lenis: Target not found`,m))):m instanceof Element&&(e=m),e){if(this.options.wrapper!==window){let e=this.rootElement.getBoundingClientRect();h-=this.isHorizontal?e.left:e.top}let t=e.getBoundingClientRect(),n=getComputedStyle(e),r=this.isHorizontal?Number.parseFloat(n.scrollMarginLeft):Number.parseFloat(n.scrollMarginTop),i=getComputedStyle(this.rootElement),a=this.isHorizontal?Number.parseFloat(i.scrollPaddingLeft):Number.parseFloat(i.scrollPaddingTop);m=(this.isHorizontal?t.left:t.top)+this.animatedScroll-(Number.isNaN(r)?0:r)-(Number.isNaN(a)?0:a)}}if(typeof m==`number`){if(m+=h,this.options.infinite){if(a){this.targetScroll=this.animatedScroll=this.scroll;let e=m-this.animatedScroll;e>this.limit/2?m-=this.limit:e<-this.limit/2&&(m+=this.limit)}}else m=t(0,m,this.limit);m===this.targetScroll?(l?.(this),u?.(this)):(this.userData=p??{},r?(this.animatedScroll=this.targetScroll=m,this.setScroll(this.scroll),this.reset(),this.preventNextNativeScrollEvent(),this.emit(),u?.(this),this.userData={},requestAnimationFrame(()=>{this.dispatchScrollendEvent()})):(a||(this.targetScroll=m),typeof s==`number`&&typeof c!=`function`?c=f:typeof c==`function`&&typeof s!=`number`&&(s=1),this.animate.fromTo(this.animatedScroll,m,{duration:s,easing:c,lerp:o,onStart:()=>{i&&(this.isLocked=!0),this.isScrolling=`smooth`,l?.(this)},onUpdate:(e,t)=>{this.isScrolling=`smooth`,this.lastVelocity=this.velocity,this.velocity=e-this.animatedScroll,this.direction=Math.sign(this.velocity),this.animatedScroll=e,this.setScroll(this.scroll),a&&(this.targetScroll=e),t||this.emit(),t&&(this.reset(),this.emit(),u?.(this),this.userData={},requestAnimationFrame(()=>{this.dispatchScrollendEvent()}),this.preventNextNativeScrollEvent())}})))}}preventNextNativeScrollEvent(){this._preventNextNativeScrollEvent=!0,requestAnimationFrame(()=>{this._preventNextNativeScrollEvent=!1})}hasNestedScroll(e,{deltaX:t,deltaY:n}){let r=Date.now();e._lenis||={};let i=e._lenis,a,o,s,c,l,u,d,f,p,m;if(r-(i.time??0)>2e3){i.time=Date.now();let t=window.getComputedStyle(e);if(i.computedStyle=t,a=[`auto`,`overlay`,`scroll`].includes(t.overflowX),o=[`auto`,`overlay`,`scroll`].includes(t.overflowY),l=[`auto`].includes(t.overscrollBehaviorX),u=[`auto`].includes(t.overscrollBehaviorY),i.hasOverflowX=a,i.hasOverflowY=o,!(a||o))return!1;d=e.scrollWidth,f=e.scrollHeight,p=e.clientWidth,m=e.clientHeight,s=d>p,c=f>m,i.isScrollableX=s,i.isScrollableY=c,i.scrollWidth=d,i.scrollHeight=f,i.clientWidth=p,i.clientHeight=m,i.hasOverscrollBehaviorX=l,i.hasOverscrollBehaviorY=u}else s=i.isScrollableX,c=i.isScrollableY,a=i.hasOverflowX,o=i.hasOverflowY,d=i.scrollWidth,f=i.scrollHeight,p=i.clientWidth,m=i.clientHeight,l=i.hasOverscrollBehaviorX,u=i.hasOverscrollBehaviorY;if(!(a&&s||o&&c))return!1;let h=Math.abs(t)>=Math.abs(n)?`horizontal`:`vertical`,g,_,v,y,b,x;if(h===`horizontal`)g=Math.round(e.scrollLeft),_=d-p,v=t,y=a,b=s,x=l;else if(h===`vertical`)g=Math.round(e.scrollTop),_=f-m,v=n,y=o,b=c,x=u;else return!1;return!x&&(g>=_||g<=0)||(v>0?g<_:g>0)&&y&&b}get rootElement(){return this.options.wrapper===window?document.documentElement:this.options.wrapper}get limit(){return this.options.naiveDimensions?this.isHorizontal?this.rootElement.scrollWidth-this.rootElement.clientWidth:this.rootElement.scrollHeight-this.rootElement.clientHeight:this.dimensions.limit[this.isHorizontal?`x`:`y`]}get isHorizontal(){return this.options.orientation===`horizontal`}get actualScroll(){let e=this.options.wrapper;return this.isHorizontal?e.scrollX??e.scrollLeft:e.scrollY??e.scrollTop}get scroll(){return this.options.infinite?i(this.animatedScroll,this.limit):this.animatedScroll}get progress(){return this.limit===0?1:this.scroll/this.limit}get isScrolling(){return this._isScrolling}set isScrolling(e){this._isScrolling!==e&&(this._isScrolling=e,this.updateClassName())}get isStopped(){return this._isStopped}set isStopped(e){this._isStopped!==e&&(this._isStopped=e,this.updateClassName())}get isLocked(){return this._isLocked}set isLocked(e){this._isLocked!==e&&(this._isLocked=e,this.updateClassName())}get isSmooth(){return this.isScrolling===`smooth`}get prefersReducedMotion(){return this.options.respectReducedMotion&&this.reducedMotionMediaQuery.matches}get className(){let e=`lenis`;return this.options.autoToggle&&(e+=` lenis-autoToggle`),this.isStopped&&(e+=` lenis-stopped`),this.isLocked&&(e+=` lenis-locked`),this.isScrolling&&(e+=` lenis-scrolling`),this.isScrolling===`smooth`&&(e+=` lenis-smooth`),e}updateClassName(){this.cleanUpClassName(),this.className.split(` `).forEach(e=>{this.rootElement.classList.add(e)})}cleanUpClassName(){for(let e of Array.from(this.rootElement.classList))(e===`lenis`||e.startsWith(`lenis-`))&&this.rootElement.classList.remove(e)}};globalThis.Lenis=p,globalThis.Lenis.prototype=p.prototype})();
+</script>
 <script>
 {
 const DEFAULT={"couleurs": {"accent": "#46d2ff", "fond": "#04060a", "texte": "#eef3f8", "texteSecondaire": "#b4c4d4"}, "general": {"logo": "LIPATECH", "linkedin": "https://fr.linkedin.com/in/ken-lipari-27990754", "facebook": "https://www.facebook.com/ken.lipari", "chargement": "Établissement de la liaison…"}, "accueil": {"surtitre": "Technicien systèmes et réseaux · PACA", "nom": "Ken Lipari", "accroche": "Serveurs Linux et Windows, virtualisation, téléphonie IP et VPN. Je fais tourner l'infrastructure qui fait tourner l'entreprise.", "invite": "Faites défiler pour entrer dans la baie"}, "plongee": {"titre": "Derrière chaque port, un parcours.", "texte": "Suivez la lumière à l'intérieur de la fibre."}, "parcours": {"surtitre": "Expérience", "titre": "Parcours", "intro": "Huit ans de terrain, du stage en clinique au poste de technicien à Sophia Antipolis.", "postes": [{"annees": "2020 – aujourd'hui", "poste": "Technicien informatique", "entreprise": "SNS Solutions · Sophia Antipolis", "etiquette": "Poste actuel"}, {"annees": "2018 – 2020", "poste": "Technicien / assistant informatique", "entreprise": "Gelazur", "etiquette": ""}, {"annees": "2017 – 2018", "poste": "Apprenti technicien informatique", "entreprise": "I.E.S.T.S", "etiquette": "Alternance BTS"}, {"annees": "2016 – 2017", "poste": "Stagiaire technicien informatique", "entreprise": "Mairie de La Gaude", "etiquette": ""}, {"annees": "2016", "poste": "Stagiaire technicien informatique", "entreprise": "Clinique Saint-Jean", "etiquette": "Après le Bac Pro SEN"}]}, "formation": {"surtitre": "Diplômes", "titre": "Formation", "diplomes": [{"annees": "2015 – 2018", "diplome": "BTS Services informatiques aux organisations", "details": "Option SISR : solutions d'infrastructure, systèmes et réseaux. En alternance à l'UFIP Business School, diplôme obtenu en 2018.", "etiquette": "Alternance"}, {"annees": "2009 – 2012", "diplome": "Bac Pro Systèmes électroniques et numériques", "details": "Option télécommunications et réseaux, au lycée professionnel Jacques Dolle.", "etiquette": ""}]}, "connaissances": {"surtitre": "Compétences et outils", "titre": "Connaissances", "groupes": [{"titre": "Systèmes", "outils": "Serveurs Linux, Serveurs Windows, Shell"}, {"titre": "Virtualisation et conteneurs", "outils": "Hyper-V, VMware, Proxmox, Docker"}, {"titre": "Téléphonie IP", "outils": "3CX, Unify"}, {"titre": "Accès distants", "outils": "OpenVPN, WireGuard"}, {"titre": "Développement", "outils": "Python, Flask, Shell"}, {"titre": "Électronique", "outils": "Raspberry Pi, Arduino"}]}, "apropos": {"surtitre": "Fin de ligne", "titre": "Retour au poste.", "initiales": "KL", "metier": "Technicien systèmes et réseaux", "lieu": "Sophia Antipolis · PACA", "titreTexte": "À propos", "texte": "Technicien informatique chez SNS Solutions, à Sophia Antipolis, depuis 2020. Diplômé en 2018 d'un BTS SIO option Solutions d'infrastructure, systèmes et réseaux, préparé en alternance, après un Bac Pro SEN orienté télécommunications et réseaux.\nMon terrain : serveurs Linux et Windows, virtualisation, téléphonie IP, VPN, et quelques montages Raspberry Pi et Arduino pour le plaisir.", "resumeMobile": "Serveurs, virtualisation, téléphonie IP, VPN.", "titreInterets": "Centres d'intérêt", "interets": [{"icone": "puce", "libelle": "Technologie"}, {"icone": "ecran", "libelle": "Informatique"}, {"icone": "circuit", "libelle": "Électronique"}, {"icone": "moto", "libelle": "Moto"}, {"icone": "velo", "libelle": "VTT"}, {"icone": "course", "libelle": "Running"}, {"icone": "musique", "libelle": "Musique"}, {"icone": "film", "libelle": "Cinéma"}]}, "contact": {"surtitre": "Une infrastructure à mettre en place ou à reprendre ?", "titre": "Parlons-en.", "bouton": "Écrire sur LinkedIn", "bouton2": "Facebook"}, "pied": {"copyright": "© 2026 Ken Lipari · Lipatech", "credit": "Conception et rendus 3D : Diurn Studio"}};
@@ -421,7 +426,7 @@ function measure(){
   vh=innerHeight;const y=scrollY;
   secs=[...document.querySelectorAll('.ch')].map(el=>{const r=el.getBoundingClientRect();const [a,b]=el.dataset.f.split(',').map(Number);return{el,top:r.top+y,h:r.height,ch:el.dataset.ch,a,b}});
   pxs=[...document.querySelectorAll('.cap,.skg')];
-  dpr=Math.min(devicePixelRatio||1,1.5);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  dpr=Math.min(devicePixelRatio||1,1.5);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(typeof FIB!=='undefined')FIB.resize(W,H,Math.min(devicePixelRatio||1,2));
   const s=want();if(set&&s!==set){set=s;loadSet(set)}
   need=true;
 }
@@ -468,21 +473,212 @@ function paint(g,imgs,i,j,t,c){
   if(t>0.02&&b.complete&&b.naturalWidth){g.globalAlpha=t;dI(g,b,c.ox,c.oy,c.dw,c.dh);g.globalAlpha=1}
   return true;
 }
+/* ---------- chapter B in real time: the OM4 fibre core rebuilt in WebGL2 (same geometry as blender/scene_fiber.py) ---------- */
+let FIB_EXP=.85,FIB_BL=.5,FIB_RF=.05;
+const FIB=(()=>{
+  const cvs=document.getElementById('gl');
+  const Y_END=78,P=30,SPEED=26,PER=13;
+  let gl=null,hdrFmt,hdrScale=1,W=1,H=1,progs={},fbo=[],vaoT,vaoR,vaoS,nSeg=0,nPts=0,ok=false,lost=false;
+  try{gl=cvs.getContext('webgl2',{antialias:false,alpha:false,depth:false,stencil:false,premultipliedAlpha:false,powerPreference:'high-performance'})}catch(e){}
+  if(!gl)return{ok:false,resize(){},render(){}};
+  const fext=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float');
+  hdrFmt=fext?[gl.RGBA16F,gl.HALF_FLOAT]:[gl.RGBA8,gl.UNSIGNED_BYTE];hdrScale=fext?1:1/24;
+  const VFULL=`#version 300 es
+  const vec2 P[3]=vec2[3](vec2(-1,-1),vec2(3,-1),vec2(-1,3));out vec2 vN;
+  void main(){vN=P[gl_VertexID];gl_Position=vec4(vN,0,1);}`;
+  const HEAD=`#version 300 es
+  precision highp float;`;
+  /* the core wall seen from inside (ray/cylinder hit per pixel) + far end face */
+  const FTUN=HEAD+`
+  in vec2 vN;out vec4 o;uniform float uCam,uFace,uK,uT;uniform vec2 uS;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+  void main(){
+    vec2 d=vec2(vN.x/uS.x,vN.y/uS.y);float rr=length(d),t=1./max(rr,1e-5),yE=${Y_END.toFixed(1)}-uCam;
+    vec3 c;
+    if(t>yE){float rf=rr*yE;c=vec3(.75,.93,1.)*uFace*(1.-.25*rf*rf)+vec3(.1,.45,.85)*.05;}
+    else{
+      float Y=uCam+t,th=atan(d.y,d.x)*.15915+.5;
+      vec2 q=vec2(th*720.,Y*1.8);float fw=max(fwidth(q.x),fwidth(q.y)*6.);
+      float n=vn(q)*.6+vn(q*vec2(2.03,1.7)+7.)*.4;n=mix(n,.5,smoothstep(.35,1.2,fw));
+      float ramp=smoothstep(.42,.62,n);
+      float dt=1./sqrt(1.+t*t),fac=pow(1.-dt,1.6);
+      float e=(ramp*.10+.04)*fac*.7;
+      /* glossy glass: smeared reflections of the moving pulses, brighter deep in the tunnel */
+      float refl=(.5+.5*sin(Y*.48+th*18.85))*.02*fac*fac;
+      c=vec3(.10,.45,.85)*e*uK+vec3(.2,.6,1.)*refl;
+    }
+    /* light gathered around the vanishing point (the braid converges there) */
+    c+=vec3(.16,.5,1.)*.35*exp(-rr*rr*${(1/0.018).toFixed(2)})+vec3(.1,.35,.8)*.06*exp(-rr*3.);
+    o=vec4(c*${'HS'},1);
+  }`;
+  /* graded-index rays: one camera-facing ribbon per segment, pulses travelling forward */
+  const VRAY=`#version 300 es
+  layout(location=0)in vec2 cr;layout(location=1)in vec3 p0;layout(location=2)in vec3 p1;layout(location=3)in vec4 m;
+  uniform float uCam,uF,uMir,uWid;uniform vec2 uS,uR;
+  out float vSd,vY,vA,vHalf,vCw;out vec4 vM;
+  void main(){
+    vec3 q0=p0,q1=p1;
+    if(uMir>.5){float r0=length(q0.xz),r1=length(q1.xz);q0.xz*=(2.-r0)/max(r0,.05);q1.xz*=(2.-r1)/max(r1,.05);}
+    vec3 a=vec3(q0.x,q0.z,q0.y-uCam),b=vec3(q1.x,q1.z,q1.y-uCam);const float N=.012;
+    vM=m;vY=0.;vSd=0.;vA=0.;vHalf=1.;vCw=1.;
+    if(a.z<N&&b.z<N){gl_Position=vec4(2,2,2,1);return;}
+    float ya=p0.y,yb=p1.y;
+    if(a.z<N){float k=(N-a.z)/(b.z-a.z);a=mix(a,b,k);ya=mix(ya,yb,k);}
+    if(b.z<N){float k=(N-b.z)/(a.z-b.z);b=mix(b,a,k);yb=mix(yb,ya,k);}
+    vec2 pa=a.xy/a.z*uS*uR*.5,pb=b.xy/b.z*uS*uR*.5,dr=pb-pa;float L=length(dr);dr=L>1e-5?dr/L:vec2(1,0);
+    vec2 nr=vec2(-dr.y,dr.x);bool e=cr.x>.5;float z=e?b.z:a.z;
+    float core=m.z*uF/z*uWid,cw=min(max(core,.7),90.);float hf=cw*1.6+1.2;
+    vec2 pc=(e?pb:pa)+nr*cr.y*hf+dr*(e?1.:-1.)*min(cw,2.);
+    gl_Position=vec4(pc/(uR*.5),0,1);
+    vSd=cr.y;vY=e?yb:ya;vA=min(1.,core/cw)*smoothstep(.012,.08,z);vHalf=hf;vCw=cw;
+  }`;
+  const FRAY=HEAD+`
+  in float vSd,vY,vA,vHalf,vCw;in vec4 vM;out vec4 o;uniform float uT,uG,uPw,uPs;
+  const vec3 C[4]=vec3[4](vec3(.20,.75,1.),vec3(.35,.85,1.),vec3(.12,.55,1.),vec3(.6,.92,1.));
+  void main(){
+    float d=abs(vSd)*vHalf/vCw,g=exp(-d*d*1.4);
+    float u=fract((vY-uT*${SPEED.toFixed(1)})/${PER.toFixed(1)}+vM.y),pk=vM.x>2.5?30.:45.;
+    float e=pow(u,uPw)*pk*uPs+.35;
+    o=vec4(C[int(vM.x)]*e*g*vA*uG*${'HS'},1);
+  }`;
+  /* Rayleigh scattering centres */
+  const VPT=`#version 300 es
+  layout(location=0)in vec4 sp;uniform float uCam,uF;uniform vec2 uS;out float vI,vS;
+  void main(){vec3 v=vec3(sp.x,sp.z,sp.y-uCam);vI=0.;vS=1.;
+    if(v.z<.03){gl_PointSize=0.;gl_Position=vec4(2,2,2,1);return;}
+    float r=sp.w*uF/v.z,s=max(r,.6),ps=min(s*5.+2.,72.);gl_PointSize=ps;vS=s/(ps*.5);
+    vI=(r/s)*(r/s)*smoothstep(.03,.5,v.z);gl_Position=vec4(v.xy/v.z*uS,0,1);}`;
+  const FPT=HEAD+`
+  in float vI,vS;out vec4 o;
+  void main(){float q=length(gl_PointCoord*2.-1.)/vS;float g=exp(-q*q*1.6)+.05*exp(-q*1.2);o=vec4(vec3(.5,.85,1.)*6.*g*vI*${'HS'},1);}`;
+  /* bloom: 13-tap downsample / tent upsample, then filmic composite with dither */
+  const FDOWN=HEAD+`
+  in vec2 vN;out vec4 o;uniform sampler2D uTex;uniform vec2 uPx;
+  void main(){vec2 u=vN*.5+.5,p=uPx;
+    vec3 a=texture(uTex,u+p*vec2(-2,-2)).rgb,b=texture(uTex,u+p*vec2(0,-2)).rgb,c=texture(uTex,u+p*vec2(2,-2)).rgb,
+    d=texture(uTex,u+p*vec2(-1,-1)).rgb,e=texture(uTex,u+p*vec2(1,-1)).rgb,f=texture(uTex,u+p*vec2(-2,0)).rgb,
+    g=texture(uTex,u).rgb,h=texture(uTex,u+p*vec2(2,0)).rgb,i=texture(uTex,u+p*vec2(-1,1)).rgb,j=texture(uTex,u+p*vec2(1,1)).rgb,
+    k=texture(uTex,u+p*vec2(-2,2)).rgb,l=texture(uTex,u+p*vec2(0,2)).rgb,m=texture(uTex,u+p*vec2(2,2)).rgb;
+    o=vec4(g*.125+(d+e+i+j)*.125+(a+c+k+m)*.03125+(b+f+h+l)*.0625,1);}`;
+  const FUP=HEAD+`
+  in vec2 vN;out vec4 o;uniform sampler2D uTex;uniform vec2 uPx;
+  void main(){vec2 u=vN*.5+.5,p=uPx;
+    vec3 s=texture(uTex,u).rgb*4.+(texture(uTex,u+vec2(p.x,0)).rgb+texture(uTex,u-vec2(p.x,0)).rgb+texture(uTex,u+vec2(0,p.y)).rgb+texture(uTex,u-vec2(0,p.y)).rgb)*2.
+    +texture(uTex,u+p).rgb+texture(uTex,u-p).rgb+texture(uTex,u+vec2(p.x,-p.y)).rgb+texture(uTex,u+vec2(-p.x,p.y)).rgb;o=vec4(s/16.,1);}`;
+  const FCOMP=HEAD+`
+  in vec2 vN;out vec4 o;uniform sampler2D uHdr,uBlm;uniform float uExp,uBl,uT,uIS;uniform vec2 uR;
+  vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+  void main(){vec2 u=vN*.5+.5;
+    vec3 c=(texture(uHdr,u).rgb+texture(uBlm,u).rgb*uBl)*uIS;
+    c=aces(c*uExp);
+    float v=length(vN*vec2(uR.x/max(uR.x,uR.y),uR.y/max(uR.x,uR.y)));c*=1.-.35*smoothstep(.55,1.35,v);
+    c=pow(c,vec3(1./2.2));
+    float n=fract(sin(dot(gl_FragCoord.xy+fract(uT)*61.,vec2(12.9898,78.233)))*43758.5453);
+    o=vec4(c+(n-.5)/255.,1);}`;
+
+  function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x}
+  function prog(vs,fs){fs=fs.split('HS').join(hdrScale.toFixed(6));const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);
+    for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return{p,u}}
+  function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function geo(){
+    const r=rnd(7),U=(a,b)=>a+(b-a)*r(),STEP=.2,segs=[];
+    for(let k=0;k<24;k++){
+      let a=U(.32,.93),b=U(.26,.93);if(r()<.3)b=a;const phi=U(0,Math.PI),th0=U(0,2*Math.PI),sg=k%2?1:-1,col=k%4,ph=r(),w=k%4?.003:.0048;
+      let prev=null;
+      for(let y=0;y<=Y_END+1e-6;y+=STEP){const th=th0+sg*2*Math.PI*y/P,ex=a*Math.cos(th),ez=b*Math.sin(th);
+        const p=[ex*Math.cos(phi)-ez*Math.sin(phi),y,ex*Math.sin(phi)+ez*Math.cos(phi)];
+        if(prev)segs.push(...prev,...p,col,ph,w,0);prev=p}
+    }
+    nSeg=segs.length/10;
+    vaoR=gl.createVertexArray();gl.bindVertexArray(vaoR);
+    const bc=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bc);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,-1,0,1,1,-1,1,1]),gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+    const bs=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bs);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(segs),gl.STATIC_DRAW);
+    [[1,3,0],[2,3,12],[3,4,24]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,40,o);gl.vertexAttribDivisor(l,1)});
+    const pts=[];for(let i=0;i<900;i++){const rr=Math.sqrt(U(.02,.94)),a=U(0,2*Math.PI);pts.push(rr*Math.cos(a),U(.5,Y_END),rr*Math.sin(a),U(.0025,.0065))}
+    nPts=900;vaoS=gl.createVertexArray();gl.bindVertexArray(vaoS);
+    const bp=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bp);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+    vaoT=gl.createVertexArray();gl.bindVertexArray(null);
+  }
+  function tex(w,h){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,hdrFmt[0],w,h,0,gl.RGBA,hdrFmt[1],null);
+    for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+    const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}}
+  function setup(){
+    progs.tun=prog(VFULL,FTUN);progs.ray=prog(VRAY,FRAY);progs.pt=prog(VPT,FPT);
+    progs.dn=prog(VFULL,FDOWN);progs.up=prog(VFULL,FUP);progs.cmp=prog(VFULL,FCOMP);geo();
+    const t=tex(4,4);gl.bindFramebuffer(gl.FRAMEBUFFER,t.f);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){hdrFmt=[gl.RGBA8,gl.UNSIGNED_BYTE];hdrScale=1/24;progs={};setup0()}
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  }
+  function setup0(){progs.tun=prog(VFULL,FTUN);progs.ray=prog(VRAY,FRAY);progs.pt=prog(VPT,FPT);progs.dn=prog(VFULL,FDOWN);progs.up=prog(VFULL,FUP);progs.cmp=prog(VFULL,FCOMP)}
+  try{setup();ok=true}catch(e){console.warn('fibre GL',e);ok=false}
+  cvs.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});
+  cvs.addEventListener('webglcontextrestored',()=>{try{progs={};fbo=[];setup();lost=false;resize(W,H,1)}catch(e){ok=false}});
+  let pr=1;
+  function resize(w,h,dpr){if(!ok)return;const mob=Math.min(w,h)<=760,cap=mob?1.15e6:2.3e6;pr=Math.min(dpr,Math.sqrt(cap/(w*h)));
+    const bw=Math.max(2,Math.round(w*pr)),bh=Math.max(2,Math.round(h*pr));if(bw===W&&bh===H&&fbo.length)return;W=bw;H=bh;cvs.width=W;cvs.height=H;
+    for(const b of fbo){gl.deleteTexture(b.t);gl.deleteFramebuffer(b.f)}fbo=[tex(W,H)];
+    let x=W,y=H;for(let i=0;i<(mob?5:6);i++){x=Math.max(1,x>>1);y=Math.max(1,y>>1);fbo.push(tex(x,y))}}
+  const key=[[1,.4],[70,1.5],[78,8],[82,60],[84,400]];
+  function face(f){if(f<=key[0][0])return key[0][1];for(let i=1;i<key.length;i++)if(f<=key[i][0]){const [a,va]=key[i-1],[b,vb]=key[i];const t=(f-a)/(b-a);return Math.exp(Math.log(va)+(Math.log(vb)-Math.log(va))*t)}return 400}
+  function cam(f){if(f<26)return Math.max(.05,.6-(26-f)*.5);if(f<=76)return .6+(62-.6)*(f-26)/50;return 62+(77.3-62)*Math.pow(Math.min(1,(f-76)/8),1.6)}
+  function render(f,ts){
+    if(!ok||lost)return;
+    const lens=f<26?26:26+(22-26)*Math.min(1,(f-26)/6),fk=lens/18,mx=Math.max(W,H),sx=fk*mx/W,sy=fk*mx/H,uF=fk*mx/2,y=cam(f);
+    gl.disable(gl.DEPTH_TEST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[0].f);gl.viewport(0,0,W,H);gl.disable(gl.BLEND);
+    let p=progs.tun;gl.useProgram(p.p);gl.uniform1f(p.u.uCam,y);gl.uniform1f(p.u.uFace,face(f));gl.uniform1f(p.u.uK,1);gl.uniform1f(p.u.uT,ts);gl.uniform2f(p.u.uS,sx,sy);
+    gl.bindVertexArray(vaoT);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+    p=progs.ray;gl.useProgram(p.p);gl.uniform1f(p.u.uCam,y);gl.uniform1f(p.u.uF,uF);gl.uniform2f(p.u.uS,sx,sy);gl.uniform2f(p.u.uR,W,H);gl.uniform1f(p.u.uT,ts);
+    gl.bindVertexArray(vaoR);
+    /* blurred reflections of the braid in the glossy core wall, then the rays themselves */
+    gl.uniform1f(p.u.uMir,1);gl.uniform1f(p.u.uWid,9);gl.uniform1f(p.u.uG,FIB_RF);gl.uniform1f(p.u.uPw,1.5);gl.uniform1f(p.u.uPs,.1);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nSeg);
+    gl.uniform1f(p.u.uMir,0);gl.uniform1f(p.u.uWid,1);gl.uniform1f(p.u.uG,1);gl.uniform1f(p.u.uPw,6);gl.uniform1f(p.u.uPs,1);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nSeg);
+    p=progs.pt;gl.useProgram(p.p);gl.uniform1f(p.u.uCam,y);gl.uniform1f(p.u.uF,uF);gl.uniform2f(p.u.uS,sx,sy);
+    gl.bindVertexArray(vaoS);gl.drawArrays(gl.POINTS,0,nPts);
+    gl.bindVertexArray(vaoT);gl.disable(gl.BLEND);
+    p=progs.dn;gl.useProgram(p.p);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(p.u.uTex,0);
+    for(let i=1;i<fbo.length;i++){const s=fbo[i-1],d=fbo[i];gl.bindFramebuffer(gl.FRAMEBUFFER,d.f);gl.viewport(0,0,d.w,d.h);gl.bindTexture(gl.TEXTURE_2D,s.t);gl.uniform2f(p.u.uPx,1/s.w,1/s.h);gl.drawArrays(gl.TRIANGLES,0,3)}
+    p=progs.up;gl.useProgram(p.p);gl.uniform1i(p.u.uTex,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+    for(let i=fbo.length-1;i>1;i--){const s=fbo[i],d=fbo[i-1];gl.bindFramebuffer(gl.FRAMEBUFFER,d.f);gl.viewport(0,0,d.w,d.h);gl.bindTexture(gl.TEXTURE_2D,s.t);gl.uniform2f(p.u.uPx,1/s.w,1/s.h);gl.drawArrays(gl.TRIANGLES,0,3)}
+    gl.disable(gl.BLEND);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);
+    p=progs.cmp;gl.useProgram(p.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fbo[0].t);gl.uniform1i(p.u.uHdr,0);
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,fbo[1].t);gl.uniform1i(p.u.uBlm,1);gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1f(p.u.uExp,FIB_EXP);gl.uniform1f(p.u.uBl,FIB_BL/(fbo.length-1));gl.uniform1f(p.u.uT,ts);gl.uniform1f(p.u.uIS,1/hdrScale);gl.uniform2f(p.u.uR,W,H);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  return{get ok(){return ok&&!lost},resize,render};
+})();
+if(FIB.ok)LIST.B=R(1,26);   /* B frames 27-84 are drawn live */
+const glc=document.getElementById('gl');let glLive=false;
+/* Lenis on mouse/trackpad: the page itself glides, the 3D follows it 1:1 */
+let lenis=null;try{if(fine&&window.Lenis)lenis=new Lenis({lerp:.085,wheelMultiplier:1,anchors:true,autoRaf:false})}catch(e){}
 /* camera inertia: the 3D plate glides toward the scroll position */
 let ys=null,lastT=performance.now(),lastKey='';
-function draw(){
+function draw(ts){
   requestAnimationFrame(draw);
+  if(lenis)lenis.raf(ts||performance.now());
   mx+=(tx-mx)*.06;my+=(ty-my)*.06;
   const now=performance.now(),dt=Math.min(64,now-lastT);lastT=now;
   if(ys===null)ys=scrollY;
   const target=scrollY,gap=target-ys;
-  if(Math.abs(gap)>.4){ys+=gap*(1-Math.pow(1-(still?1:coarse?.5:.16),dt/16.7));need=true}else if(ys!==target){ys=target;need=true}
+  if(Math.abs(gap)>.4){ys+=gap*(1-Math.pow(1-(still||lenis?1:coarse?.5:.16),dt/16.7));need=true}else if(ys!==target){ys=target;need=true}
   const moving=Math.abs(gap)>2;
   if(!still&&!moving&&set&&bank[set]&&bank[set].Aoff&&now-lastBlink>(coarse?110:70)){const q=secs.length?state(ys):null;if(q&&q.ch==='A'&&q.f<64){need=true;lastBlink=now}}
+  if(glLive)need=true;
   if(!need&&Math.abs(tx-mx)+Math.abs(ty-my)<.0005)return;need=false;
   if(!secs.length)measure();
   const y=ys,st=state(y),imgs=bank[set]&&bank[set][st.ch];if(!imgs)return;
-  const [i,j,t]=pick(st.ch,st.f);ensure(st.ch,i);if(st.ch==='A'&&st.f<66&&set==='d'&&Math.abs(scrollY-ys)<2)ensure('Aoff',i,true);
+  const [i,j,t]=pick(st.ch,st.f);
+  {const on=FIB.ok&&st.ch==='B'&&st.f>25.2;
+   if(on){FIB.render(st.f,now/1000);const go=Math.min(1,(st.f-25.2)/.7),gs=go.toFixed(3);if(glc._o!==gs){glc._o=gs;glc.style.opacity=gs}
+     if(!glc._v){glc._v=1;glc.style.visibility='visible'}const fv=go>=1?'hidden':'visible';if(fh._v!==fv){fh._v=fv;fh.style.visibility=fv}}
+   else if(glc._v){glc._v=0;glc._o='0';glc.style.opacity=0;glc.style.visibility='hidden';fh._v='visible';fh.style.visibility='visible'}
+   glLive=on}ensure(st.ch,i);if(st.ch==='A'&&st.f<66&&set==='d'&&Math.abs(scrollY-ys)<2)ensure('Aoff',i,true);
   {const si=secs.findIndex(q=>q.top>y);if(si>0&&secs[si].ch!==st.ch&&secs[si].top-y<vh*2.5)ensure(secs[si].ch,secs[si].a-1,true)}
   let a=imgs[i];const b=imgs[j];
   if(!(a.complete&&a.naturalWidth)){let k=i;while(k>0&&!(imgs[k].complete&&imgs[k].naturalWidth))k--;a=imgs[k]}
