@@ -68,3 +68,10 @@ Tous les textes viennent du site actuel lipatech.fr (parcours, formations, comp�
 - Réglages rapides en haut du bloc : `FIB_EXP` (exposition), `FIB_BL` (halo/bloom), `FIB_RF` (force des reflets).
 - Les images 1 à 25 (manchon et face d'entrée) restent des images pour garder le raccord avec la salle serveur. Si le navigateur n'a pas WebGL2, le site reprend automatiquement les 84 images de `fd/B` et `fm/B` : ne les supprime pas.
 - Sur souris et pavé tactile, le défilement est lissé par Lenis 1.3.28 (licence MIT, intégré dans la page) ; la 3D suit la page image par image. Sur téléphone, le défilement reste natif.
+
+## Salle serveur en temps réel (three.js)
+- Le chapitre A (salle serveur, de l'image 1 à 63) est maintenant calculé en direct avec three.js 0.187 (licence MIT), embarqué dans `rt/room.js`. La scène vient de Blender : `rt/A_room.glb` (géométrie et matériaux), `rt/A_meta.json` (trajet de la caméra, lumières), `rt/A_env_s.hdr` (reflets et lumière ambiante, rendus dans Cycles au milieu de l'allée), `rt/lm_*.png` (lumière précalculée dans Cycles sur le sol, le plafond et le mur du fond, avec les ombres des baies).
+- Les tubes du plafond et les deux lumières d'appoint sont de vraies lumières de surface en direct. Les LEDs clignotent en continu, sur ordinateur comme sur téléphone.
+- Les dernières images du chapitre A (gros plan sur le coupleur, 63 à 72) restent des images pour garder le raccord exact avec la fibre.
+- Le site affiche d'abord les images, puis passe en douceur à la 3D dès qu'elle est chargée. Si l'appareil est trop lent (plus de 34 ms par image), il revient tout seul aux images.
+- Pour refaire l'export : `blender/a_export_rt.py` dans Blender, puis reconstruire `rt/room.js` depuis `blender/room.src.js` (voir l'en-tête du script). Réglages rapides dans `room.src.js` : `Q.exp` (exposition), `Q.strip` (tubes), `Q.env` (ambiance), `Q.bloom`.

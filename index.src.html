@@ -26,13 +26,13 @@ html.lenis, html.lenis body { height: auto; } .lenis:not(.lenis-autoToggle).leni
 
 <style>
 #scene{position:fixed;inset:-24px;z-index:0;will-change:transform}
-#cv,#fh,#gl{position:absolute;inset:24px;width:calc(100% - 48px);height:calc(100% - 48px);display:block}
-#fh{overflow:hidden;opacity:0;z-index:0}#gl{z-index:1;opacity:0;visibility:hidden}#fh img.on{will-change:opacity}#fh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;visibility:hidden}
+#cv,#fh,#gl,#gl3{position:absolute;inset:24px;width:calc(100% - 48px);height:calc(100% - 48px);display:block}
+#fh{overflow:hidden;opacity:0;z-index:0}#gl,#gl3{z-index:1;opacity:0;visibility:hidden}#scene.rt #fh,#scene.rt #cv{visibility:hidden!important}#fh img.on{will-change:opacity}#fh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;visibility:hidden}
 #flash{position:fixed;inset:0;z-index:1;background:radial-gradient(circle at 50% 50%,#fff 0%,#d6f3ff 45%,#8fdcff 100%);opacity:0;pointer-events:none}
 #shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 20%,transparent 72%,rgba(0,0,0,.55) 100%)}
 #dust{display:none;position:fixed;inset:-50% 0;z-index:2;pointer-events:none;opacity:0;background-image:radial-gradient(circle,rgba(150,225,255,.55) 0 1.5px,transparent 3px),radial-gradient(circle,rgba(150,225,255,.25) 0 2.5px,transparent 6px),radial-gradient(circle,rgba(255,255,255,.35) 0 1px,transparent 2px);background-size:310px 270px,520px 610px,190px 230px}
 </style>
-<div id="scene" aria-hidden="true"><canvas id="cv"></canvas><div id="fh"></div><canvas id="gl"></canvas>
+<div id="scene" aria-hidden="true"><canvas id="cv"></canvas><div id="fh"></div><canvas id="gl"></canvas><canvas id="gl3"></canvas>
   <div id="screen"><div class="os">
     <div class="bar"><i></i><i></i><i></i><span data-t="general.logo|lower"></span></div>
     <div class="win">
@@ -419,6 +419,7 @@ function boot(){
   set=want();
   loadSet(set,ch=>{if(ch!=='A')return;gotA++;const need0=16,pct=Math.round(Math.min(1,gotA/need0)*100);lb.style.width=pct+'%';lp.textContent=`${C.general.chargement||''} ${pct} %`;if(gotA>=need0)ld.classList.add('done')});
   setTimeout(()=>ld.classList.add('done'),9000);
+  setTimeout(startRoom,1200);
 }
 
 let secs=[],pxs=[],vh=innerHeight,W=0,H=0,dpr=1,need=true;
@@ -426,7 +427,7 @@ function measure(){
   vh=innerHeight;const y=scrollY;
   secs=[...document.querySelectorAll('.ch')].map(el=>{const r=el.getBoundingClientRect();const [a,b]=el.dataset.f.split(',').map(Number);return{el,top:r.top+y,h:r.height,ch:el.dataset.ch,a,b}});
   pxs=[...document.querySelectorAll('.cap,.skg')];
-  dpr=Math.min(devicePixelRatio||1,1.5);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(typeof FIB!=='undefined')FIB.resize(W,H,Math.min(devicePixelRatio||1,2));
+  dpr=Math.min(devicePixelRatio||1,1.5);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(typeof FIB!=='undefined')FIB.resize(W,H,Math.min(devicePixelRatio||1,2));if(window.ROOM&&ROOM.ready)ROOM.resize(W,H,Math.min(devicePixelRatio||1,2));
   const s=want();if(set&&s!==set){set=s;loadSet(set)}
   need=true;
 }
@@ -655,6 +656,15 @@ const FIB=(()=>{
 })();
 if(FIB.ok)LIST.B=R(1,26);   /* B frames 27-84 are drawn live */
 const glc=document.getElementById('gl');let glLive=false;
+/* ---------- chapter A in real time (three.js, scene exported from Blender: rt/) ---------- */
+const gl3=document.getElementById('gl3');let roomOK=false,roomT0=0,roomA=0,roomDts=[],roomLast=0;
+function startRoom(){
+  if(startRoom.done||still)return;startRoom.done=1;
+  try{const t=document.createElement('canvas').getContext('webgl2');if(!t)return}catch(e){return}
+  const s=document.createElement('script');s.src='rt/room.js';s.async=true;
+  s.onload=()=>{ROOM.init(gl3,'rt/').then(()=>{ROOM.resize(W,H,Math.min(devicePixelRatio||1,2));roomOK=true;roomT0=performance.now();need=true}).catch(e=>console.warn('room',e))};
+  document.head.appendChild(s);
+}
 /* Lenis on mouse/trackpad: the page itself glides, the 3D follows it 1:1 */
 let lenis=null;try{if(fine&&window.Lenis)lenis=new Lenis({lerp:.085,wheelMultiplier:1,anchors:true,autoRaf:false})}catch(e){}
 /* camera inertia: the 3D plate glides toward the scroll position */
@@ -669,16 +679,23 @@ function draw(ts){
   if(Math.abs(gap)>.4){ys+=gap*(1-Math.pow(1-(still||lenis?1:coarse?.5:.16),dt/16.7));need=true}else if(ys!==target){ys=target;need=true}
   const moving=Math.abs(gap)>2;
   if(!still&&!moving&&set&&bank[set]&&bank[set].Aoff&&now-lastBlink>(coarse?110:70)){const q=secs.length?state(ys):null;if(q&&q.ch==='A'&&q.f<64){need=true;lastBlink=now}}
-  if(glLive)need=true;
+  if(glLive||(roomOK&&roomA<1))need=true;
   if(!need&&Math.abs(tx-mx)+Math.abs(ty-my)<.0005)return;need=false;
   if(!secs.length)measure();
   const y=ys,st=state(y),imgs=bank[set]&&bank[set][st.ch];if(!imgs)return;
   const [i,j,t]=pick(st.ch,st.f);
+  {const on=roomOK&&st.ch==='A'&&st.f<63.2;
+   if(on){const k=Math.min(1,(now-roomT0)/700)*Math.max(0,Math.min(1,(63.2-st.f)/1.6));ROOM.render(st.f,now/1000);
+     if(roomA!==k){roomA=k;gl3.style.opacity=k.toFixed(3)}if(!gl3._v){gl3._v=1;gl3.style.visibility='visible'}scene.classList.toggle('rt',k>=1);
+     /* safety net: a device too slow for live 3D goes back to the rendered frames */
+     if(k>=1){if(roomLast)roomDts.push(now-roomLast);roomLast=now;if(roomDts.length===90){const s=[...roomDts].sort((a,b)=>a-b);if(s[45]>34){roomOK=false;console.warn('room: too slow',s[45])}}}else roomLast=0}
+   else if(gl3._v){gl3._v=0;roomA=0;roomLast=0;gl3.style.opacity=0;gl3.style.visibility='hidden';scene.classList.remove('rt')}
+   if(on)glLive=true}
   {const on=FIB.ok&&st.ch==='B'&&st.f>25.2;
    if(on){FIB.render(st.f,now/1000);const go=Math.min(1,(st.f-25.2)/.7),gs=go.toFixed(3);if(glc._o!==gs){glc._o=gs;glc.style.opacity=gs}
      if(!glc._v){glc._v=1;glc.style.visibility='visible'}const fv=go>=1?'hidden':'visible';if(fh._v!==fv){fh._v=fv;fh.style.visibility=fv}}
    else if(glc._v){glc._v=0;glc._o='0';glc.style.opacity=0;glc.style.visibility='hidden';fh._v='visible';fh.style.visibility='visible'}
-   glLive=on}ensure(st.ch,i);if(st.ch==='A'&&st.f<66&&set==='d'&&Math.abs(scrollY-ys)<2)ensure('Aoff',i,true);
+   glLive=on||(gl3._v===1)}ensure(st.ch,i);if(st.ch==='A'&&st.f<66&&set==='d'&&roomA<1&&Math.abs(scrollY-ys)<2)ensure('Aoff',i,true);
   {const si=secs.findIndex(q=>q.top>y);if(si>0&&secs[si].ch!==st.ch&&secs[si].top-y<vh*2.5)ensure(secs[si].ch,secs[si].a-1,true)}
   let a=imgs[i];const b=imgs[j];
   if(!(a.complete&&a.naturalWidth)){let k=i;while(k>0&&!(imgs[k].complete&&imgs[k].naturalWidth))k--;a=imgs[k]}
@@ -686,7 +703,7 @@ function draw(ts){
     const c=cover(a);
     const off=st.ch==='A'&&!still?bank[set].Aoff:null;
     const offOk=off&&off[i]&&off[i].complete&&off[i].naturalWidth;
-    const blink=offOk&&st.f<64&&!moving;
+    const blink=offOk&&st.f<64&&!moving&&roomA<1;
     const key=st.ch+'|'+i+'|'+j+'|'+t.toFixed(2)+'|'+cv.width+'x'+cv.height+'|'+(a===imgs[i])+'|'+(imgs[j]&&imgs[j].complete);
     const repaint=blink||key!==lastKey;lastKey=key;
     /* phones, no LED pass: show the decoded frame itself (an <img>), no canvas drawing at all */
