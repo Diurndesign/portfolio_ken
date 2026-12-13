@@ -1,0 +1,87 @@
+{
+  "couleurs": {
+    "accent": "#46d2ff",
+    "fond": "#04060a",
+    "texte": "#eef3f8",
+    "texteSecondaire": "#b4c4d4"
+  },
+  "general": {
+    "logo": "LIPATECH",
+    "linkedin": "https://fr.linkedin.com/in/ken-lipari-27990754",
+    "facebook": "https://www.facebook.com/ken.lipari",
+    "chargement": "Établissement de la liaison…"
+  },
+  "accueil": {
+    "surtitre": "Technicien systèmes et réseaux · PACA",
+    "nom": "Ken Lipari",
+    "accroche": "Serveurs Linux et Windows, virtualisation, téléphonie IP et VPN. Je fais tourner l'infrastructure qui fait tourner l'entreprise.",
+    "invite": "Faites défiler pour entrer dans la baie"
+  },
+  "plongee": {
+    "titre": "Derrière chaque port, un parcours.",
+    "texte": "Suivez la lumière à l'intérieur de la fibre."
+  },
+  "parcours": {
+    "surtitre": "Expérience",
+    "titre": "Parcours",
+    "intro": "Huit ans de terrain, du stage en clinique au poste de technicien à Sophia Antipolis.",
+    "postes": [
+      { "annees": "2020 – aujourd'hui", "poste": "Technicien informatique", "entreprise": "SNS Solutions · Sophia Antipolis", "etiquette": "Poste actuel" },
+      { "annees": "2018 – 2020", "poste": "Technicien / assistant informatique", "entreprise": "Gelazur", "etiquette": "" },
+      { "annees": "2017 – 2018", "poste": "Apprenti technicien informatique", "entreprise": "I.E.S.T.S", "etiquette": "Alternance BTS" },
+      { "annees": "2016 – 2017", "poste": "Stagiaire technicien informatique", "entreprise": "Mairie de La Gaude", "etiquette": "" },
+      { "annees": "2016", "poste": "Stagiaire technicien informatique", "entreprise": "Clinique Saint-Jean", "etiquette": "Après le Bac Pro SEN" }
+    ]
+  },
+  "formation": {
+    "surtitre": "Diplômes",
+    "titre": "Formation",
+    "diplomes": [
+      { "annees": "2015 – 2018", "diplome": "BTS Services informatiques aux organisations", "details": "Option SISR : solutions d'infrastructure, systèmes et réseaux. En alternance à l'UFIP Business School, diplôme obtenu en 2018.", "etiquette": "Alternance" },
+      { "annees": "2009 – 2012", "diplome": "Bac Pro Systèmes électroniques et numériques", "details": "Option télécommunications et réseaux, au lycée professionnel Jacques Dolle.", "etiquette": "" }
+    ]
+  },
+  "connaissances": {
+    "surtitre": "Compétences et outils",
+    "titre": "Connaissances",
+    "groupes": [
+      { "titre": "Systèmes", "outils": "Serveurs Linux, Serveurs Windows, Shell" },
+      { "titre": "Virtualisation et conteneurs", "outils": "Hyper-V, VMware, Proxmox, Docker" },
+      { "titre": "Téléphonie IP", "outils": "3CX, Unify" },
+      { "titre": "Accès distants", "outils": "OpenVPN, WireGuard" },
+      { "titre": "Développement", "outils": "Python, Flask, Shell" },
+      { "titre": "Électronique", "outils": "Raspberry Pi, Arduino" }
+    ]
+  },
+  "apropos": {
+    "surtitre": "Fin de ligne",
+    "titre": "Retour au poste.",
+    "initiales": "KL",
+    "metier": "Technicien systèmes et réseaux",
+    "lieu": "Sophia Antipolis · PACA",
+    "titreTexte": "À propos",
+    "texte": "Technicien informatique chez SNS Solutions, à Sophia Antipolis, depuis 2020. Diplômé en 2018 d'un BTS SIO option Solutions d'infrastructure, systèmes et réseaux, préparé en alternance, après un Bac Pro SEN orienté télécommunications et réseaux.\nMon terrain : serveurs Linux et Windows, virtualisation, téléphonie IP, VPN, et quelques montages Raspberry Pi et Arduino pour le plaisir.",
+    "resumeMobile": "Serveurs, virtualisation, téléphonie IP, VPN.",
+    "titreInterets": "Centres d'intérêt",
+    "interets": [
+      { "icone": "puce", "libelle": "Technologie" },
+      { "icone": "ecran", "libelle": "Informatique" },
+      { "icone": "circuit", "libelle": "Électronique" },
+      { "icone": "moto", "libelle": "Moto" },
+      { "icone": "velo", "libelle": "VTT" },
+      { "icone": "course", "libelle": "Running" },
+      { "icone": "musique", "libelle": "Musique" },
+      { "icone": "film", "libelle": "Cinéma" }
+    ]
+  },
+  "contact": {
+    "surtitre": "Une infrastructure à mettre en place ou à reprendre ?",
+    "titre": "Parlons-en.",
+    "bouton": "Écrire sur LinkedIn",
+    "bouton2": "Facebook"
+  },
+  "pied": {
+    "copyright": "© 2026 Ken Lipari · Lipatech",
+    "credit": "Conception et rendus 3D : Diurn Studio"
+  }
+}
