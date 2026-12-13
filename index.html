@@ -27,7 +27,7 @@ html.lenis, html.lenis body { height: auto; } .lenis:not(.lenis-autoToggle).leni
 <style>
 #scene{position:fixed;inset:-24px;z-index:0;will-change:transform}
 #cv,#fh,#gl{position:absolute;inset:24px;width:calc(100% - 48px);height:calc(100% - 48px);display:block}
-#fh{overflow:hidden;opacity:0;z-index:0}#gl{z-index:1;opacity:0;visibility:hidden}#fh img.on{will-change:opacity}#fh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;visibility:hidden}
+#fh{overflow:hidden;opacity:0;z-index:0}#gl{z-index:1;opacity:0;visibility:hidden}#va{position:absolute;inset:24px;width:calc(100% - 48px);height:calc(100% - 48px);object-fit:cover;z-index:1;visibility:hidden;pointer-events:none;display:block}#fh img.on{will-change:opacity}#fh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;visibility:hidden}
 #flash{position:fixed;inset:0;z-index:1;background:radial-gradient(circle at 50% 50%,#fff 0%,#d6f3ff 45%,#8fdcff 100%);opacity:0;pointer-events:none}
 #shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 20%,transparent 72%,rgba(0,0,0,.55) 100%)}
 #dust{display:none;position:fixed;inset:-50% 0;z-index:2;pointer-events:none;opacity:0;background-image:radial-gradient(circle,rgba(150,225,255,.55) 0 1.5px,transparent 3px),radial-gradient(circle,rgba(150,225,255,.25) 0 2.5px,transparent 6px),radial-gradient(circle,rgba(255,255,255,.35) 0 1px,transparent 2px);background-size:310px 270px,520px 610px,190px 230px}
@@ -400,7 +400,7 @@ function loadSet(s,onp){
   const all=[];
   for(const ch of (s==='m'?['A','B','C']:['A','Aoff','B','C'])){   /* phones: LEDs stay on (no second pass to download) */
     const cnt=LIST[ch].length,ats=[],P=packOf(s);
-    for(let a=0;a*P<cnt;a++){const at=new Atl(s==='m'?`fm/${ch}/${pad(LIST[ch][a])}.jpg`:`fd/${ch}/${pad(LIST[ch][a])}.webp`);ats.push(at);all.push([ch,at])}
+    for(let a=0;a*P<cnt;a++){const at=new Atl(s==='m'?`fm/${ch}/${pad(LIST[ch][a])}.jpg`:`fd/${ch}/${pad(LIST[ch][a])}.webp`);ats.push(at);if(ch!=='Aoff'&&!(ch==='A'&&a>=16))all.push([ch,at])}   /* A plays from the video: only its first frames are fetched up front */
     ATL[s][ch]=ats;
     bank[s][ch]=LIST[ch].map((f,i)=>{const a=Math.floor(i/P);return new Fr(ats[a],i%P,Math.min(P,cnt-a*P))});
   }
@@ -444,7 +444,7 @@ function cover(im){const iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(W/iw,
 let mx=0,my=0,tx=0,ty=0;const fin=document.getElementById('fin');
 const fine=matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(fine)addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5});
-addEventListener('scroll',()=>{need=true;const d=scrollY-lastSY;if(Math.abs(d)>2)scrollDir=Math.sign(d);lastSY=scrollY},{passive:true});
+let lastScrollT=0;addEventListener('scroll',()=>{need=true;lastScrollT=performance.now();const d=scrollY-lastSY;if(Math.abs(d)>2)scrollDir=Math.sign(d);lastSY=scrollY},{passive:true});
 
 /* ---------- LED blink: OFF pass + ON pass revealed through a living random mask ---------- */
 const oc=document.createElement('canvas'),octx=oc.getContext('2d');
@@ -655,6 +655,28 @@ const FIB=(()=>{
 })();
 if(FIB.ok)LIST.B=R(1,26);   /* B frames 27-84 are drawn live */
 const glc=document.getElementById('gl');let glLive=false;
+/* ---------- chapter A as a video: 4 rendered frames per scroll frame, scrubbed (no gap between images) ---------- */
+const VID=(()=>{
+  const FPS=30;let N=285,PER=4;const v=document.createElement('video');v.id='va';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.disablePictureInPicture=true;
+  document.getElementById('scene').insertBefore(v,document.getElementById('gl'));
+  let ok=false,cur=-1,want=-1,busy=false,setNow=null,url=null,shown=false;
+  function go(k){want=k;if(busy||!ok&&!v.src)return;if(k===cur)return;busy=true;cur=k;v.currentTime=(k+.5)/FPS}
+  v.addEventListener('seeked',()=>{busy=false;if(!ok){ok=true;need=true}if(want!==cur)go(want)});
+  async function load(s){
+    setNow=s;ok=false;cur=-1;busy=false;
+    try{
+      const r=await fetch(s==='m'?'vid/A_m.mp4':'vid/A_d.mp4');if(!r.ok)return;const b=await r.blob();if(setNow!==s)return;
+      if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);v.src=url;
+      await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=rej});
+      N=Math.max(2,Math.round(v.duration*FPS));PER=(N-1)/71;
+      try{await v.play();v.pause()}catch(e){}          /* iOS paints seeked frames only once the video has played */
+      go(want<0?0:want);
+    }catch(e){console.warn('video A',e)}
+  }
+  return{get ok(){return ok},get set(){return setNow},load,
+    frame(f){go(Math.max(0,Math.min(N-1,Math.round((f-1)*PER))))},
+    show(on){if(on!==shown){shown=on;v.style.visibility=on?'visible':'hidden'}}};
+})();
 /* Lenis on mouse/trackpad: the page itself glides, the 3D follows it 1:1 */
 let lenis=null;try{if(fine&&window.Lenis)lenis=new Lenis({lerp:.085,wheelMultiplier:1,anchors:true,autoRaf:false})}catch(e){}
 /* camera inertia: the 3D plate glides toward the scroll position */
@@ -667,7 +689,7 @@ function draw(ts){
   if(ys===null)ys=scrollY;
   const target=scrollY,gap=target-ys;
   if(Math.abs(gap)>.4){ys+=gap*(1-Math.pow(1-(still||lenis?1:coarse?.5:.16),dt/16.7));need=true}else if(ys!==target){ys=target;need=true}
-  const moving=Math.abs(gap)>2;
+  const moving=Math.abs(gap)>2||now-lastScrollT<220;
   if(!still&&!moving&&set&&bank[set]&&bank[set].Aoff&&now-lastBlink>(coarse?110:70)){const q=secs.length?state(ys):null;if(q&&q.ch==='A'&&q.f<64){need=true;lastBlink=now}}
   if(glLive)need=true;
   if(!need&&Math.abs(tx-mx)+Math.abs(ty-my)<.0005)return;need=false;
@@ -678,15 +700,17 @@ function draw(ts){
    if(on){FIB.render(st.f,now/1000);const go=Math.min(1,(st.f-25.2)/.7),gs=go.toFixed(3);if(glc._o!==gs){glc._o=gs;glc.style.opacity=gs}
      if(!glc._v){glc._v=1;glc.style.visibility='visible'}const fv=go>=1?'hidden':'visible';if(fh._v!==fv){fh._v=fv;fh.style.visibility=fv}}
    else if(glc._v){glc._v=0;glc._o='0';glc.style.opacity=0;glc.style.visibility='hidden';fh._v='visible';fh.style.visibility='visible'}
-   glLive=on}ensure(st.ch,i);if(st.ch==='A'&&st.f<66&&set==='d'&&Math.abs(scrollY-ys)<2)ensure('Aoff',i,true);
+   glLive=on}if(!(VID.ok&&st.ch==='A'&&moving))ensure(st.ch,i);if(st.ch==='A'&&st.f<66&&set==='d'&&Math.abs(scrollY-ys)<2)ensure('Aoff',i,true);
   {const si=secs.findIndex(q=>q.top>y);if(si>0&&secs[si].ch!==st.ch&&secs[si].top-y<vh*2.5)ensure(secs[si].ch,secs[si].a-1,true)}
+  if(set&&VID.set!==set)VID.load(set);
+  let blinkNow=false;
   let a=imgs[i];const b=imgs[j];
   if(!(a.complete&&a.naturalWidth)){let k=i;while(k>0&&!(imgs[k].complete&&imgs[k].naturalWidth))k--;a=imgs[k]}
   if(a&&a.naturalWidth){
     const c=cover(a);
     const off=st.ch==='A'&&!still?bank[set].Aoff:null;
     const offOk=off&&off[i]&&off[i].complete&&off[i].naturalWidth;
-    const blink=offOk&&st.f<64&&!moving;
+    const blink=offOk&&st.f<64&&!moving;blinkNow=blink;
     const key=st.ch+'|'+i+'|'+j+'|'+t.toFixed(2)+'|'+cv.width+'x'+cv.height+'|'+(a===imgs[i])+'|'+(imgs[j]&&imgs[j].complete);
     const repaint=blink||key!==lastKey;lastKey=key;
     /* phones, no LED pass: show the decoded frame itself (an <img>), no canvas drawing at all */
@@ -722,6 +746,7 @@ function draw(ts){
       const o=Math.min(1,Math.max(0,(st.p-0.57)/0.08));screen.style.opacity=o;screen.classList.toggle('on',o>0.6);
     }else{screen.style.opacity=0;screen.classList.remove('on')}
   }
+  {const on=VID.ok&&st.ch==='A'&&!blinkNow;if(st.ch==='A'&&VID.ok)VID.frame(st.f);VID.show(on)}
   // A -> B is a match cut (same LC sleeve on both sides): only a short, soft glow. B -> C: white (the fibre ends in light).
   let fl=0;for(let k=1;k<secs.length;k++)if(secs[k].ch!==secs[k-1].ch){const ab=secs[k].ch==='B',w=vh*(ab?.1:.35),pk=ab?.3:1;fl=Math.max(fl,pk*(1-Math.abs(y-secs[k].top)/w))}
   fl=Math.max(0,Math.min(1,fl));

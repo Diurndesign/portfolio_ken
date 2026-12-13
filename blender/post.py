@@ -40,7 +40,7 @@ for i, f in enumerate(files):
     # vignette
     img = cv2.multiply(img, vig, scale=1 / 255)
     # grain
-    g = rng.normal(0, 3.2, (h // 2, w // 2)).astype(np.float32)
+    g = rng.normal(0, float(os.environ.get('GRAIN', '3.2')), (h // 2, w // 2)).astype(np.float32)
     g = cv2.resize(g, (w, h), interpolation=cv2.INTER_LINEAR)
     img = np.clip(img.astype(np.int16) + g[..., None].astype(np.int16), 0, 255).astype(np.uint8)
     cv2.imwrite(out, img, [cv2.IMWRITE_WEBP_QUALITY, q] if ext == '.webp' else [cv2.IMWRITE_PNG_COMPRESSION, 1])

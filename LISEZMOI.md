@@ -68,3 +68,8 @@ Tous les textes viennent du site actuel lipatech.fr (parcours, formations, comp�
 - Réglages rapides en haut du bloc : `FIB_EXP` (exposition), `FIB_BL` (halo/bloom), `FIB_RF` (force des reflets).
 - Les images 1 à 25 (manchon et face d'entrée) restent des images pour garder le raccord avec la salle serveur. Si le navigateur n'a pas WebGL2, le site reprend automatiquement les 84 images de `fd/B` et `fm/B` : ne les supprime pas.
 - Sur souris et pavé tactile, le défilement est lissé par Lenis 1.3.28 (licence MIT, intégré dans la page) ; la 3D suit la page image par image. Sur téléphone, le défilement reste natif.
+
+## Salle serveur en vidéo (fluidité)
+- Le chapitre A est rendu à 285 images (4 par image d'origine, sous-images Blender 1, 1.25, 1.5…) et joué comme une vidéo que le scroll fait avancer : `vid/A_d.mp4` (1920×1080) et `vid/A_m.mp4` (720×1280). H.264, une image clé toutes les 12 images pour que le retour en arrière reste instantané.
+- Rendu : `A_leds_on.blend`, Cycles 64 échantillons + débruitage, 1920×1080 (ordinateur) et 810×1440 (téléphone). Post-traitement : `FMT=png BLOOM=0.35 GRAIN=0 python blender/post.py rendus pp 90 1920`, puis `ffmpeg -framerate 30 -i pp/%04d.png -c:v libx264 -preset slow -tune film -crf 22 -g 12 -bf 0 -pix_fmt yuv420p -movflags +faststart A_d.mp4`.
+- Les images `fd/A` et `fm/A` sont une image sur quatre de ce même rendu : elles servent au tout premier affichage, au clignotement des LEDs à l'arrêt (ordinateur) et de secours si la vidéo ne se charge pas.
