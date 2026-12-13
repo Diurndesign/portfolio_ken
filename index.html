@@ -367,24 +367,24 @@ const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const scene=document.getElementById('scene'),screen=document.getElementById('screen'),flash=document.getElementById('flash'),dust=document.getElementById('dust'),dot=document.querySelector('#sig i');
 let set=null;const bank={d:{},m:{}};
 const want=()=>innerWidth/innerHeight<0.85?'m':'d';
-/* frames are packed 4 per file (vertical atlas): atlas/<set>/<chapter>/NN.webp */
+/* one image file per frame: fd/<chapter>/NNNN.webp (computer), fm/<chapter>/NNNN.jpg (phone) */
 const PACK=4;
-/* Each atlas file is fetched once (compressed blob kept), but only the atlases around the current
+/* Each image file is fetched once (compressed blob kept), but only the atlases around the current
    position are decoded (ImageBitmap) and the rest are released: phones stay light and smooth. */
 const coarse=matchMedia('(pointer:coarse)').matches;
-const MAXDEC=()=>set==='m'?60:30;
+const MAXDEC=()=>set==='m'?36:28;
 /* WebKit (iPhone, Safari) decodes <img> off the main thread with img.decode(); Chrome does it best with createImageBitmap */
 const webkit=!window.chrome&&/AppleWebKit/.test(navigator.userAgent);
-const packOf=s=>s==='m'?1:PACK;   /* phones: one small file per frame, desktop: 4-frame atlases */
+const packOf=s=>1;   /* one file per frame on every screen */
 let lru=[];
 function touch(a){const k=lru.indexOf(a);if(k>=0)lru.splice(k,1);lru.push(a);const max=MAXDEC();while(lru.length>max){lru.shift().drop()}}
 class Atl{constructor(url){this.url=url;this.blob=null;this.bmp=null;this.busy=false;this.p=null}
   get(){if(!this.p)this.p=fetch(this.url).then(r=>r.ok?r.blob():null).then(b=>(this.blob=b)).catch(()=>null);return this.p}
   decode(){if(this.bmp||this.busy)return;if(!this.blob){this.get().then(()=>this.blob&&this.decode());return}
-    this.busy=true;const g=this.gen||0,ok=b=>{this.busy=false;if((this.gen||0)!==g&&!lru.includes(this)){if(b.close)b.close();else URL.revokeObjectURL(b.src);return}this.bmp=b;if(set==='m'&&b.tagName==='IMG')fh.appendChild(b);need=true};
+    this.busy=true;const g=this.gen||0,ok=b=>{this.busy=false;if((this.gen||0)!==g&&!lru.includes(this)){if(b.close)b.close();else URL.revokeObjectURL(b.src);return}this.bmp=b;if(b.tagName==='IMG')fh.appendChild(b);need=true};
     const viaImg=()=>{const im=new Image();im.decoding='async';im.src=URL.createObjectURL(this.blob);
       (im.decode?im.decode():new Promise((r,j)=>{im.onload=r;im.onerror=j})).then(()=>ok(im),()=>{this.busy=false;URL.revokeObjectURL(im.src)})};
-    if(!webkit&&set!=='m'&&self.createImageBitmap)createImageBitmap(this.blob).then(b=>{b.naturalWidth=b.width;b.naturalHeight=b.height;ok(b)},viaImg);else viaImg()}
+    if(false)createImageBitmap(this.blob).then(b=>{b.naturalWidth=b.width;b.naturalHeight=b.height;ok(b)},viaImg);else viaImg()}
   drop(){const b=this.bmp;if(b&&shownSet.includes(b))return;this.gen=(this.gen||0)+1;if(b){if(b.close)b.close();else{b.remove();URL.revokeObjectURL(b.src);b.src=''}}this.bmp=null}}
 class Fr{constructor(at,r,n){this.at=at;this.r=r;this.n=n}
   get complete(){return !!this.at.bmp}get naturalWidth(){return this.at.bmp?this.at.bmp.naturalWidth:0}get naturalHeight(){return this.at.bmp?this.at.bmp.naturalHeight/this.n:0}}
@@ -393,17 +393,17 @@ const ATL={d:{},m:{}};let shownSet=[];const fh=document.getElementById('fh');
 function loadSet(s,onp){
   if(bank[s].A)return;
   const all=[];
-  for(const ch of ['A','Aoff','B','C']){
+  for(const ch of (s==='m'?['A','B','C']:['A','Aoff','B','C'])){   /* phones: LEDs stay on (no second pass to download) */
     const cnt=LIST[ch].length,ats=[],P=packOf(s);
-    for(let a=0;a*P<cnt;a++){const at=new Atl(P===1?`fm/${ch}/${pad(LIST[ch][a])}.jpg`:`atlas/${s}/${ch}/${String(a).padStart(2,'0')}.webp`);ats.push(at);all.push([ch,at])}
+    for(let a=0;a*P<cnt;a++){const at=new Atl(s==='m'?`fm/${ch}/${pad(LIST[ch][a])}.jpg`:`fd/${ch}/${pad(LIST[ch][a])}.webp`);ats.push(at);all.push([ch,at])}
     ATL[s][ch]=ats;
     bank[s][ch]=LIST[ch].map((f,i)=>{const a=Math.floor(i/P);return new Fr(ats[a],i%P,Math.min(P,cnt-a*P))});
   }
   ensure('A',0);
   let k=0;const next=()=>{if(k>=all.length)return;const [ch,at]=all[k++];at.get().then(()=>{onp&&onp(ch);next()})};
-  for(let c=0;c<(s==='m'?6:5);c++)next();
+  for(let c=0;c<6;c++)next();
 }
-/* decode the atlases around frame i of chapter ch (and a bit ahead), keep them warm in the LRU */
+/* decode the frames around frame i of chapter ch (and a bit ahead), keep them warm in the LRU */
 const WIN={1:[0,1,2,-1,3,4,-2,5,6,-3,7,8,9,-4,10,11,12,13,14,15],4:[0,1,-1,2]},WSHORT={1:[0,1,2,-1],4:[0,1]};
 function ensure(ch,i,short){const L=ATL[set]&&ATL[set][ch];if(!L)return;const P=packOf(set),a=Math.floor(i/P),dir=scrollDir<0?-1:1;
   for(const d of (short?WSHORT:WIN)[P]){const at=L[a+d*dir];if(at){touch(at);at.decode()}}}
@@ -412,7 +412,7 @@ const lp=document.getElementById('lp'),lb=document.getElementById('lb'),ld=docum
 let gotA=0;
 function boot(){
   set=want();
-  loadSet(set,ch=>{if(ch!=='A')return;gotA++;const need0=set==='m'?20:6,pct=Math.round(Math.min(1,gotA/need0)*100);lb.style.width=pct+'%';lp.textContent=`${C.general.chargement||''} ${pct} %`;if(gotA>=need0)ld.classList.add('done')});
+  loadSet(set,ch=>{if(ch!=='A')return;gotA++;const need0=16,pct=Math.round(Math.min(1,gotA/need0)*100);lb.style.width=pct+'%';lp.textContent=`${C.general.chargement||''} ${pct} %`;if(gotA>=need0)ld.classList.add('done')});
   setTimeout(()=>ld.classList.add('done'),9000);
 }
 
@@ -434,7 +434,7 @@ function state(y){
   const p=s.ch==='C'?Math.min(1,p0/0.55):p0;
   return{ch:s.ch,f:s.a+(s.b-s.a)*p,p:p0};
 }
-function pick(ch,f){const L=LIST[ch];let i=0;while(i<L.length-1&&L[i+1]<=f)i++;const j=Math.min(L.length-1,i+1);let t=j===i?0:(f-L[i])/(L[j]-L[i]);const bw=set==='m'?.7:.16;t=Math.max(0,Math.min(1,(t-.5+bw/2)/bw));t=t*t*(3-2*t);if(t>.98){return[j,j,0]}return[i,j,t<.02?0:t]}
+function pick(ch,f){const L=LIST[ch];let i=0;while(i<L.length-1&&L[i+1]<=f)i++;const j=Math.min(L.length-1,i+1);let t=j===i?0:(f-L[i])/(L[j]-L[i]);const bw=.7;t=Math.max(0,Math.min(1,(t-.5+bw/2)/bw));t=t*t*(3-2*t);if(t>.98){return[j,j,0]}return[i,j,t<.02?0:t]}
 function cover(im){const iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(W/iw,H/ih);return{dw:iw*k,dh:ih*k,ox:(W-iw*k)/2,oy:(H-ih*k)/2}}
 let mx=0,my=0,tx=0,ty=0;const fin=document.getElementById('fin');
 const fine=matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -476,13 +476,13 @@ function draw(){
   const now=performance.now(),dt=Math.min(64,now-lastT);lastT=now;
   if(ys===null)ys=scrollY;
   const target=scrollY,gap=target-ys;
-  if(Math.abs(gap)>.4){ys+=gap*(1-Math.pow(1-(still?1:coarse?.5:.11),dt/16.7));need=true}else if(ys!==target){ys=target;need=true}
+  if(Math.abs(gap)>.4){ys+=gap*(1-Math.pow(1-(still?1:coarse?.5:.16),dt/16.7));need=true}else if(ys!==target){ys=target;need=true}
   const moving=Math.abs(gap)>2;
-  if(!still&&!(coarse&&moving)&&set&&bank[set]&&bank[set].Aoff&&now-lastBlink>(coarse?110:70)){const q=secs.length?state(ys):null;if(q&&q.ch==='A'&&q.f<64){need=true;lastBlink=now}}
+  if(!still&&!moving&&set&&bank[set]&&bank[set].Aoff&&now-lastBlink>(coarse?110:70)){const q=secs.length?state(ys):null;if(q&&q.ch==='A'&&q.f<64){need=true;lastBlink=now}}
   if(!need&&Math.abs(tx-mx)+Math.abs(ty-my)<.0005)return;need=false;
   if(!secs.length)measure();
   const y=ys,st=state(y),imgs=bank[set]&&bank[set][st.ch];if(!imgs)return;
-  const [i,j,t]=pick(st.ch,st.f);ensure(st.ch,i);if(st.ch==='A'&&st.f<66&&!(coarse&&Math.abs(scrollY-ys)>2))ensure('Aoff',i,true);
+  const [i,j,t]=pick(st.ch,st.f);ensure(st.ch,i);if(st.ch==='A'&&st.f<66&&set==='d'&&Math.abs(scrollY-ys)<2)ensure('Aoff',i,true);
   {const si=secs.findIndex(q=>q.top>y);if(si>0&&secs[si].ch!==st.ch&&secs[si].top-y<vh*2.5)ensure(secs[si].ch,secs[si].a-1,true)}
   let a=imgs[i];const b=imgs[j];
   if(!(a.complete&&a.naturalWidth)){let k=i;while(k>0&&!(imgs[k].complete&&imgs[k].naturalWidth))k--;a=imgs[k]}
@@ -490,11 +490,11 @@ function draw(){
     const c=cover(a);
     const off=st.ch==='A'&&!still?bank[set].Aoff:null;
     const offOk=off&&off[i]&&off[i].complete&&off[i].naturalWidth;
-    const blink=offOk&&st.f<64&&!(coarse&&moving);
+    const blink=offOk&&st.f<64&&!moving;
     const key=st.ch+'|'+i+'|'+j+'|'+t.toFixed(2)+'|'+cv.width+'x'+cv.height+'|'+(a===imgs[i])+'|'+(imgs[j]&&imgs[j].complete);
     const repaint=blink||key!==lastKey;lastKey=key;
     /* phones, no LED pass: show the decoded frame itself (an <img>), no canvas drawing at all */
-    const imgMode=set==='m'&&!blink;
+    const imgMode=!blink;
     if(imgMode){
       const A=a.at.bmp,B=(t>.02&&imgs[j]!==a&&imgs[j].complete)?imgs[j].at.bmp:null,keep=B&&B!==A?[A,B]:[A];
       if(keep[0]!==shownSet[0]||keep[1]!==shownSet[1]){

@@ -25,8 +25,8 @@ Pour les développeurs : modifier `index.src.html`, puis lancer `python build.py
 
 ## Images et LEDs animées
 
-- Les rendus post-traités sont dans `frames/` (une image par fichier). Le site, lui, charge `atlas/` : les mêmes images regroupées par 4 (moins de requêtes, et l'hébergement Claude limite à 512 fichiers). Après un nouveau rendu : `python blender/post.py …` puis `python blender/atlas.py frames atlas`.
-- La salle serveur existe en deux passes : `A` (toutes les LEDs allumées, images 1 à 72) et `Aoff` (toutes éteintes, images 1 à 64), rendues depuis `A_leds_on.blend` et `A_leds_off.blend` en 2240×1260 (desktop) et 1080×1920 (mobile), puis réduites. Chaîne : `FMT=png BLOOM=0.35 python blender/post.py rendus pp/d/A 86 1920`, puis `python blender/leds_pass.py pp/d/A pp/d/Aoff_raw pp/d/Aoff` (la passe éteinte ne garde que les LEDs, le reste est copié de la passe allumée), puis `python blender/atlas.py pp atlas`. Le navigateur mélange les deux à travers un masque aléatoire animé : chaque LED clignote en continu, même sans scroll. Les barres lumineuses restent fixes, comme sur du vrai matériel.
+- Après un nouveau rendu : `python blender/post.py …` (post-traitement), puis `python blender/make_frames.py` qui produit `fd/` et `fm/` (une image par fichier ; l'hébergement Claude limite à 512 fichiers, le site en utilise environ 500).
+- La salle serveur existe en deux passes : `A` (toutes les LEDs allumées, images 1 à 72) et `Aoff` (toutes éteintes, images 1 à 64), rendues depuis `A_leds_on.blend` et `A_leds_off.blend` en 2240×1260 (desktop) et 1080×1920 (mobile), puis réduites. Chaîne : `FMT=png BLOOM=0.35 python blender/post.py rendus pp/d/A 86 1920`, puis `python blender/leds_pass.py pp/d/A pp/d/Aoff_raw pp/d/Aoff` (la passe éteinte ne garde que les LEDs, le reste est copié de la passe allumée), puis `python blender/make_frames.py`. Sur ordinateur, quand la page est immobile, le navigateur mélange les deux à travers un masque aléatoire animé : chaque LED clignote. Les barres lumineuses restent fixes, comme sur du vrai matériel.
 
 ## Comment le site fonctionne
 
@@ -52,14 +52,12 @@ Les scripts `scene_a.py`, `scene_b.py` et `scene_c.py` régénèrent les scènes
 
 Tous les textes viennent du site actuel lipatech.fr (parcours, formations, compétences, intérêts). À faire valider par Ken : missions détaillées par poste, moyen de contact direct (e-mail ou téléphone), photo éventuelle.
 
-## Mobile (performances)
-- Sur téléphone, chaque image est un petit fichier à part : `fm/<chapitre>/NNNN.jpg` (JPEG : décodage matériel sur iPhone), 540 px de large, regénérés par `blender/mob_frames.py`. Sur ordinateur, on garde les paquets de 4 images dans `atlas/d/`.
-- Chaque fichier n'est téléchargé qu'une fois. Seules les images proches de la position de lecture sont décodées (environ 20, en avance dans le sens du défilement), les autres sont libérées.
-- Sur téléphone, l'image affichée est un simple élément `<img>` déjà décodé, échangé au défilement, sans aucun dessin dans le canvas. Le canvas ne sert que pour le clignotement des LED, à l'arrêt.
-- Sur écran tactile, l'inertie de la caméra est réduite et le clignotement se met en pause pendant le défilement.
-- Les images décodées restent dans la page (cachées), pour que le téléphone ne les re-décode pas au moment de les afficher ; deux images voisines sont fondues l'une dans l'autre pendant le défilement.
-- Compteur de fluidité : toucher 4 fois de suite le bandeau du haut affiche la durée des images (médiane, pire, nombre d'images lentes).
-- Sur écran tactile, aucun script ne touche aux textes pendant le défilement : ils défilent de façon native et passent sous le bandeau du haut (dégradé plus opaque sur mobile). Seules les images de fond sont mises à jour, et uniquement quand l'image change.
+## Images et fluidité (ordinateur et mobile)
+- Une image par fichier, plus aucun paquet : `fd/<chapitre>/NNNN.webp` (ordinateur, 1920 px) et `fm/<chapitre>/NNNN.jpg` (mobile, 720 px, JPEG pour le décodage matériel de l'iPhone). Regénérés par `blender/make_frames.py` à partir des rendus post-traités.
+- Chaque fichier n'est téléchargé qu'une fois ; seules les images proches de la position de lecture sont décodées (environ 20, en avance dans le sens du défilement), les autres sont libérées.
+- L'image affichée est un élément `<img>` déjà décodé, échangé au défilement, et deux images voisines sont fondues l'une dans l'autre : aucun dessin dans un canvas pendant le défilement. Le canvas ne sert qu'au clignotement des LED, quand la page est immobile (ordinateur uniquement ; sur mobile, les LED restent allumées).
+- Sur écran tactile, aucun script ne touche aux textes pendant le défilement : ils défilent de façon native et passent sous le bandeau du haut.
+- Compteur de fluidité : toucher 4 fois de suite le bandeau du haut.
 
 ## Section fibre du panneau de brassage (salle serveur)
 - `blender/a_fibre_section.py` transforme les ports 8 à 11 du panneau en coupleurs LC duplex aqua (code couleur OM3/OM4) : jarretières aqua branchées sur 8, 9 et 10 ; port 11 = port de plongée (gauche ouvert, droit fermé par un bouchon noir).
