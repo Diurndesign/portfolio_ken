@@ -398,7 +398,7 @@ const ATL={d:{},m:{}};let shownSet=[];const fh=document.getElementById('fh');
 function loadSet(s,onp){
   if(bank[s].A)return;
   const all=[];
-  for(const ch of (s==='m'?['A','B','C']:['A','Aoff','B','C'])){   /* phones: LEDs stay on (no second pass to download) */
+  for(const ch of ['A','B','C']){   /* no LED blinking any more: the room stays exactly as rendered */
     const cnt=LIST[ch].length,ats=[],P=packOf(s);
     for(let a=0;a*P<cnt;a++){const at=new Atl(s==='m'?`fm/${ch}/${pad(LIST[ch][a])}.jpg`:`fd/${ch}/${pad(LIST[ch][a])}.webp`);ats.push(at);if(ch!=='Aoff'&&!(ch==='A'&&a>=16))all.push([ch,at])}   /* A plays from the video: only its first frames are fetched up front */
     ATL[s][ch]=ats;
@@ -690,7 +690,7 @@ function draw(ts){
   const target=scrollY,gap=target-ys;
   if(Math.abs(gap)>.4){ys+=gap*(1-Math.pow(1-(still||lenis?1:coarse?.5:.16),dt/16.7));need=true}else if(ys!==target){ys=target;need=true}
   const moving=Math.abs(gap)>2||now-lastScrollT<220;
-  if(!still&&!moving&&set&&bank[set]&&bank[set].Aoff&&now-lastBlink>(coarse?110:70)){const q=secs.length?state(ys):null;if(q&&q.ch==='A'&&q.f<64){need=true;lastBlink=now}}
+  if(false&&!still&&!moving&&set&&bank[set]&&bank[set].Aoff&&now-lastBlink>(coarse?110:70)){const q=secs.length?state(ys):null;if(q&&q.ch==='A'&&q.f<64){need=true;lastBlink=now}}
   if(glLive)need=true;
   if(!need&&Math.abs(tx-mx)+Math.abs(ty-my)<.0005)return;need=false;
   if(!secs.length)measure();
@@ -700,7 +700,7 @@ function draw(ts){
    if(on){FIB.render(st.f,now/1000);const go=Math.min(1,(st.f-25.2)/.7),gs=go.toFixed(3);if(glc._o!==gs){glc._o=gs;glc.style.opacity=gs}
      if(!glc._v){glc._v=1;glc.style.visibility='visible'}const fv=go>=1?'hidden':'visible';if(fh._v!==fv){fh._v=fv;fh.style.visibility=fv}}
    else if(glc._v){glc._v=0;glc._o='0';glc.style.opacity=0;glc.style.visibility='hidden';fh._v='visible';fh.style.visibility='visible'}
-   glLive=on}if(!(VID.ok&&st.ch==='A'&&moving))ensure(st.ch,i);if(st.ch==='A'&&st.f<66&&set==='d'&&Math.abs(scrollY-ys)<2)ensure('Aoff',i,true);
+   glLive=on}if(!(VID.ok&&st.ch==='A'&&moving))ensure(st.ch,i);
   {const si=secs.findIndex(q=>q.top>y);if(si>0&&secs[si].ch!==st.ch&&secs[si].top-y<vh*2.5)ensure(secs[si].ch,secs[si].a-1,true)}
   if(set&&VID.set!==set)VID.load(set);
   let blinkNow=false;
@@ -708,7 +708,7 @@ function draw(ts){
   if(!(a.complete&&a.naturalWidth)){let k=i;while(k>0&&!(imgs[k].complete&&imgs[k].naturalWidth))k--;a=imgs[k]}
   if(a&&a.naturalWidth){
     const c=cover(a);
-    const off=st.ch==='A'&&!still?bank[set].Aoff:null;
+    const off=null;
     const offOk=off&&off[i]&&off[i].complete&&off[i].naturalWidth;
     const blink=offOk&&st.f<64&&!moving;blinkNow=blink;
     const key=st.ch+'|'+i+'|'+j+'|'+t.toFixed(2)+'|'+cv.width+'x'+cv.height+'|'+(a===imgs[i])+'|'+(imgs[j]&&imgs[j].complete);
